@@ -81,12 +81,12 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.1.0" "ndk;28.2.13676358"
       - name: Build
         env:
-          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/28.2.13676358
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           TOMO_KEYSTORE_PASSWORD: ${{ secrets.TOMO_KEYSTORE_PASSWORD }}
           TOMO_KEY_ALIAS: ${{ secrets.TOMO_KEY_ALIAS }}
           TOMO_KEY_PASSWORD: ${{ secrets.TOMO_KEY_PASSWORD }}
         run: |
+          export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/28.2.13676358"
           # vX.Y.Z → versionName X.Y.Z, versionCode X*10000 + Y*100 + Z.
           v="${GITHUB_REF_NAME#v}"
           IFS=. read -r a b c <<< "$v"

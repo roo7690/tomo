@@ -1,0 +1,32 @@
+[package]
+name = "tomo-sync"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+tomo-core = { path = "../tomo-core" }
+tomo-format = { path = "../tomo-format" }
+tomo-store = { path = "../tomo-store" }
+chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }
+# IANA TZID resolution for iCalendar DTSTART;TZID=... (RFC 5545 §3.2.19).
+chrono-tz = "0.10"
+# RFC 5545 RRULE/EXDATE expansion for recurring CalDAV events.
+rrule = "0.14"
+# HTTP for CalDAV, Google and Microsoft Graph (AGENTS.md §3: reqwest + rustls).
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "json", "query", "form"] }
+tokio = { version = "1", features = ["rt", "time", "macros", "net", "io-util"] }
+# WebDAV multistatus XML (RFC 4918, RFC 4791, RFC 6578).
+quick-xml = "0.42"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# OAuth 2.0 PKCE (RFC 7636): S256 challenge and URL-safe base64.
+sha2 = "0.11"
+base64 = "0.23"
+url = "2"
+percent-encoding = "2"
+# CSPRNG for the PKCE verifier and OAuth `state`.
+getrandom = "0.4"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt", "macros"] }

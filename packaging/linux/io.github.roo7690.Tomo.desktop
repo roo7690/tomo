@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Tomo
+GenericName=Pomodoro timer
+Comment=A Pomodoro timer built around your agenda
+Exec=tomo
+Icon=io.github.roo7690.Tomo
+Terminal=false
+Categories=Utility;Office;Calendar;
+StartupWMClass=io.github.roo7690.Tomo

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tomo</string>
+    <string name="widget_name">Tomo · timer and today</string>
+    <string name="widget_description">Time left in the current pomodoro and what is still ahead today.</string>
+    <string name="today">TODAY</string>
+    <string name="nothing_today">Nothing else today.</string>
+    <string name="open_to_load">Open Tomo to load today.</string>
+    <string name="not_started">Open Tomo to start.</string>
+    <string name="now">Now</string>
+</resources>

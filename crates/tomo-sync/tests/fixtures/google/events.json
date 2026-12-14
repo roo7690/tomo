@@ -1,0 +1,6 @@
+{"kind":"calendar#events","items":[
+ {"id":"ev1","etag":"\"e1\"","status":"confirmed","summary":"Work · Deep work","description":"tomo: work=50 short=10 long=20 rounds=4\nPlan","start":{"dateTime":"2026-12-13T09:00:00+01:00"},"end":{"dateTime":"2026-12-13T11:30:00+01:00"}},
+ {"id":"ev2","etag":"\"e2\"","status":"confirmed","summary":"Standup","start":{"dateTime":"2026-12-13T11:30:00+01:00"},"end":{"dateTime":"2026-12-13T11:45:00+01:00"}},
+ {"id":"ev3","status":"cancelled"},
+ {"id":"ev4","etag":"\"e4\"","status":"confirmed","summary":"Holiday","start":{"date":"2026-12-14"},"end":{"date":"2026-12-15"}}],
+ "nextPageToken":null}

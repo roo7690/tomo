@@ -1,0 +1,144 @@
+/* Tomo website. Colours and type follow AGENTS.md §5 (no gradients). */
+:root {
+  --ink: #1A1A1A;
+  --bg: #FFFFFF;
+  --surface: #F7F6F2;
+  --text-2: #6B6B66;
+  --line: #F0EFEA;
+  --border: #E4E3DE;
+  --accent: #FFC83D;
+  --accent-bg: #FFF6DC;
+  --ok: #2F6B4C;
+}
+
+* { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+a { color: var(--ink); }
+
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+header.top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 0;
+}
+header.top img { width: 28px; height: 28px; }
+header.top .name { font-weight: 600; font-size: 17px; text-decoration: none; }
+header.top nav { margin-left: auto; display: flex; gap: 20px; font-size: 14px; }
+header.top nav a { color: var(--text-2); text-decoration: none; white-space: nowrap; }
+header.top nav a:hover { color: var(--ink); }
+
+.hero {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 40px;
+  align-items: center;
+  padding: 48px 0 64px;
+}
+.hero h1 { font-size: 44px; line-height: 1.1; font-weight: 600; margin: 0 0 16px; letter-spacing: -0.5px; }
+.hero p.lead { font-size: 19px; color: var(--text-2); margin: 0 0 28px; max-width: 34em; }
+.shot {
+  width: 100%;
+  max-width: 340px;
+  justify-self: center;
+  border-radius: 24px;
+  border: 1px solid var(--border);
+}
+
+.buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 15px;
+}
+.btn.primary { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+.btn:hover { background: var(--surface); }
+.btn.primary:hover { background: #333333; }
+.note { font-size: 13px; color: var(--text-2); margin-top: 12px; }
+
+.label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-2);
+  margin: 0 0 12px;
+}
+
+section { padding: 56px 0; border-top: 1px solid var(--line); }
+section h2 { font-size: 28px; font-weight: 600; margin: 0 0 12px; }
+section > .wrap > p { color: var(--text-2); max-width: 40em; }
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-top: 28px;
+}
+.card { background: var(--surface); border-radius: 20px; padding: 22px; }
+.card h3 { font-size: 17px; margin: 0 0 6px; }
+.card p { margin: 0; color: var(--text-2); font-size: 15px; }
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: 28px;
+  align-items: start;
+}
+.gallery figure { margin: 0; }
+.gallery img { width: 100%; border-radius: 18px; border: 1px solid var(--border); }
+.gallery figcaption { font-size: 13px; color: var(--text-2); margin-top: 8px; }
+
+pre.agent {
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 20px 22px;
+  font: 14px/1.5 "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  overflow-x: auto;
+  margin: 20px 0 12px;
+}
+
+.platforms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+.platform { border: 1px solid var(--border); border-radius: 20px; padding: 22px; }
+.platform h3 { margin: 0 0 4px; font-size: 17px; }
+.platform p { margin: 0 0 14px; color: var(--text-2); font-size: 14px; }
+
+footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--text-2); font-size: 14px; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 20px; }
+footer a { color: var(--text-2); }
+
+.doc { max-width: 720px; padding: 24px 0 64px; }
+.doc h1 { font-size: 32px; font-weight: 600; }
+.doc h2 { font-size: 20px; margin-top: 32px; }
+.doc p, .doc li { color: #33332F; }
+
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; padding-top: 24px; }
+  .hero h1 { font-size: 34px; }
+  .cards, .platforms { grid-template-columns: 1fr; }
+  .gallery { grid-template-columns: repeat(2, 1fr); }
+  header.top nav { gap: 14px; }
+}
+
+@media (max-width: 520px) {
+  header.top nav .wide { display: none; }
+}

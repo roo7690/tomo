@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Agenda · Overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1A1A1A}a:hover{color:#000}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #1A1A1A; display: flex; flex-direction: column">
+  <div style="display: flex; justify-content: space-between; align-items: center; padding: 22px 12px 0 24px">
+    <h1 style="margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -0.3px">December 2026</h1>
+    <div style="display: flex">
+      <button aria-label="Previous month" style="width: 44px; height: 44px; border: none; background: transparent; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button aria-label="Next month" style="width: 44px; height: 44px; border: none; background: transparent; cursor: pointer"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+  </div>
+
+  <div role="tablist" aria-label="Agenda view" style="margin: 10px 20px 0; background: #F2F1EC; border-radius: 999px; padding: 4px; display: grid; grid-template-columns: 1fr 1fr">
+    <a href="Tasks.dc.html" role="tab" aria-selected="false" style="height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center; font-size: 13px; color: #5E5E59; text-decoration: none">Day</a>
+    <a href="Calendar.dc.html" role="tab" aria-selected="true" style="height: 36px; border-radius: 999px; background: #FFFFFF; box-shadow: 0 1px 3px rgba(0,0,0,0.08); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #1A1A1A; text-decoration: none">Overview</a>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 12px 16px 0; font-size: 11px; font-weight: 600; color: #8A8A85; text-align: center">
+    <span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); row-gap: 2px; padding: 4px 16px 0">
+    <sc-for list="{{cells}}" as="c" hint-placeholder-count="35">
+      <div style="height: 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px">
+        <span style="width: 30px; height: 30px; box-sizing: border-box; border-radius: 999px; background: {{c.bg}}; border: {{c.ring}}; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: {{c.weight}}; color: {{c.color}}">{{c.label}}</span>
+        <span style="display: flex; gap: 3px; height: 4px">
+          <span style="width: 4px; height: 4px; border-radius: 999px; background: {{c.ev}}"></span>
+          <span style="width: 4px; height: 4px; border-radius: 999px; box-sizing: border-box; border: 1px solid {{c.tk}}"></span>
+        </span>
+      </div>
+    </sc-for>
+  </div>
+  <div style="display: flex; gap: 16px; padding: 6px 24px 0; font-size: 11px; color: #6B6B66">
+    <span style="display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; background: #1A1A1A"></span>Blocks</span>
+    <span style="display: flex; align-items: center; gap: 6px"><span style="width: 6px; height: 6px; border-radius: 999px; box-sizing: border-box; border: 1px solid #1A1A1A"></span>Tasks due</span>
+  </div>
+
+  <div style="display: flex; justify-content: space-between; align-items: baseline; padding: 14px 24px 8px; border-top: 1px solid #F0EFEA; margin-top: 12px">
+    <div style="font-size: 15px; font-weight: 600">Tue, Dec 15</div>
+    <div style="font-size: 12px; color: #6B6B66">2 blocks · 3 tasks · 7 pomodoros</div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 8px; padding: 0 20px">
+    <div style="display: flex; align-items: center; gap: 12px; background: #FFF6DC; border-radius: 16px; padding: 10px 14px">
+      <span style="font-size: 12px; color: #5E5A4E; width: 82px; flex-shrink: 0; font-variant-numeric: tabular-nums">09:00–11:30</span>
+      <span style="flex-grow: 1; font-size: 14px; font-weight: 600; min-width: 0">Work · Deep work</span>
+      <span style="font-size: 11px; color: #5E5A4E">2 tasks</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; background: #EEF2FF; border-radius: 16px; padding: 10px 14px">
+      <span style="font-size: 12px; color: #4D5677; width: 82px; flex-shrink: 0; font-variant-numeric: tabular-nums">14:00–15:00</span>
+      <span style="flex-grow: 1; font-size: 14px; font-weight: 600; min-width: 0">Thesis · Reading</span>
+      <span style="font-size: 11px; color: #4D5677">1 task</span>
+    </div>
+  </div>
+
+  <div style="padding: 16px 24px 0; font-size: 12px; font-weight: 600; letter-spacing: 1.5px; color: #6B6B66">COMING UP AFTER DEC 15</div>
+  <div style="display: flex; flex-direction: column; padding: 2px 24px 0">
+    <div style="display: flex; align-items: center; gap: 14px; height: 50px; border-bottom: 1px solid #F0EFEA">
+      <span style="width: 10px; height: 10px; border-radius: 999px; background: #FFC83D; flex-shrink: 0"></span>
+      <div style="flex-grow: 1; min-width: 0"><div style="font-size: 15px">Android alarm plugin</div><div style="font-size: 12px; color: #6B6B66; margin-top: 2px">Work · Thu, Dec 17</div></div>
+      <span style="font-size: 12px; color: #6B6B66; font-variant-numeric: tabular-nums">0/3</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 14px; height: 50px; border-bottom: 1px solid #F0EFEA">
+      <span style="width: 10px; height: 10px; border-radius: 999px; background: #8FA8FF; flex-shrink: 0"></span>
+      <div style="flex-grow: 1; min-width: 0"><div style="font-size: 15px">Chapter 3 outline</div><div style="font-size: 12px; color: #6B6B66; margin-top: 2px">Thesis · Fri, Dec 18</div></div>
+      <span style="font-size: 12px; color: #6B6B66; font-variant-numeric: tabular-nums">0/4</span>
+    </div>
+  </div>
+
+  <div style="flex-grow: 1"></div>
+
+  <nav style="display: flex; justify-content: space-around; border-top: 1px solid #EFEEE9; padding: 10px 8px 26px">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: #8A8A85; text-decoration: none; min-width: 72px; padding-top: 4px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A8A85" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Timer</a>
+    <a href="Tasks.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #1A1A1A; text-decoration: none; min-width: 72px; padding-top: 4px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14l1.5 1.5 2.5-2.5M14 14.5h3"/></svg>Agenda</a>
+    <a href="Settings.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: #8A8A85; text-decoration: none; min-width: 72px; padding-top: 4px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A8A85" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>Settings</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    // December 2026 starts on a Tuesday; grid shows Nov 29 – Jan 2.
+    // Today = Dec 13 (ring), selected = Dec 15 (filled).
+    const blocks = { 1: 1, 2: 1, 3: 1, 4: 1, 7: 1, 8: 1, 9: 1, 10: 1, 11: 1, 14: 1, 15: 1, 16: 1, 17: 1, 18: 1 };
+    const due = { 2: 1, 9: 1, 13: 1, 15: 1, 17: 1, 18: 1, 22: 1 };
+    const cells = [];
+    const out = (d) => ({ label: d, bg: 'transparent', ring: '0', weight: 400, color: '#C4C4BE', ev: 'transparent', tk: 'transparent' });
+    [29, 30].forEach((d) => cells.push(out(d)));
+    for (let d = 1; d <= 31; d++) {
+      const sel = d === 15, today = d === 13;
+      cells.push({
+        label: d,
+        bg: sel ? '#1A1A1A' : 'transparent',
+        ring: today ? '1.5px solid #1A1A1A' : '0',
+        weight: sel || today ? 600 : 400,
+        color: sel ? '#FFFFFF' : '#1A1A1A',
+        ev: blocks[d] ? '#1A1A1A' : 'transparent',
+        tk: due[d] ? '#1A1A1A' : 'transparent'
+      });
+    }
+    [1, 2].forEach((d) => cells.push(out(d)));
+    return { cells: cells };
+  }
+}
+</script>
+</body>
+</html>

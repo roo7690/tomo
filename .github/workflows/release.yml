@@ -1,0 +1,120 @@
+# Builds Linux, Windows and Android from a version tag (vX.Y.Z) and
+# publishes them as a GitHub Release. The website links to
+# releases/latest/download/<asset>, so asset names must not change.
+#
+# Secrets (Settings › Secrets and variables › Actions):
+#   TOMO_GOOGLE_CLIENT_ID, TOMO_GOOGLE_CLIENT_SECRET, TOMO_MICROSOFT_CLIENT_ID
+#     OAuth client ids built into the apps (optional; sign-in hidden without).
+#   ANDROID_KEYSTORE_BASE64, TOMO_KEYSTORE_PASSWORD, TOMO_KEY_ALIAS,
+#   TOMO_KEY_PASSWORD
+#     Upload key that signs the APK and the AAB for Google Play.
+name: Release
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+env:
+  TOMO_GOOGLE_CLIENT_ID: ${{ secrets.TOMO_GOOGLE_CLIENT_ID }}
+  TOMO_GOOGLE_CLIENT_SECRET: ${{ secrets.TOMO_GOOGLE_CLIENT_SECRET }}
+  TOMO_MICROSOFT_CLIENT_ID: ${{ secrets.TOMO_MICROSOFT_CLIENT_ID }}
+
+jobs:
+  linux:
+    runs-on: ubuntu-22.04 # older glibc: the binary runs on more distributions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release -p tomo-app
+      - run: cargo install cargo-deb --locked
+      - name: Package
+        run: |
+          cargo deb -p tomo-app --no-build -o dist/tomo-linux-x86_64.deb
+          mkdir -p tomo
+          cp target/release/tomo LICENSE tomo/
+          mkdir -p tomo/packaging tomo/assets/icon
+          cp packaging/linux/io.github.roo7690.Tomo.desktop packaging/linux/install-user.sh tomo/packaging/
+          cp assets/icon/*.png assets/icon/tomo.svg tomo/assets/icon/
+          tar czf dist/tomo-linux-x86_64.tar.gz tomo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/*
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release -p tomo-app
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist, tomo | Out-Null
+          Copy-Item target/release/tomo.exe, LICENSE tomo/
+          Compress-Archive -Path tomo/* -DestinationPath dist/tomo-windows-x86_64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android, x86_64-linux-android
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo install cargo-ndk --locked
+      - name: Android SDK packages
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.1.0" "ndk;28.2.13676358"
+      - name: Build
+        env:
+          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/28.2.13676358
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          TOMO_KEYSTORE_PASSWORD: ${{ secrets.TOMO_KEYSTORE_PASSWORD }}
+          TOMO_KEY_ALIAS: ${{ secrets.TOMO_KEY_ALIAS }}
+          TOMO_KEY_PASSWORD: ${{ secrets.TOMO_KEY_PASSWORD }}
+        run: |
+          # vX.Y.Z → versionName X.Y.Z, versionCode X*10000 + Y*100 + Z.
+          v="${GITHUB_REF_NAME#v}"
+          IFS=. read -r a b c <<< "$v"
+          export TOMO_VERSION_NAME="$v"
+          export TOMO_VERSION_CODE=$(( a * 10000 + b * 100 + c ))
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            export TOMO_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          fi
+          android/build.sh release
+          mkdir -p dist
+          cp android/app/build/outputs/apk/release/app-release*.apk dist/tomo-android.apk
+          cp android/app/build/outputs/bundle/release/app-release.aab dist/tomo-android.aab
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: dist/*
+
+  publish:
+    needs: [linux, windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: cd dist && sha256sum * > SHA256SUMS
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

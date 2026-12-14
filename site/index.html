@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tomo · a Pomodoro timer built around your agenda</title>
+  <meta name="description" content="Tomo is a free Pomodoro timer that follows your calendar: focus blocks start the timer, meetings pause it, and your AI agent can plan your day. Linux, Windows, Android.">
+  <link rel="icon" href="img/favicon.png">
+  <link rel="stylesheet" href="style.css">
+  <meta property="og:title" content="Tomo · a Pomodoro timer built around your agenda">
+  <meta property="og:description" content="Focus blocks from your calendar, meetings that pause the timer, and a companion yokai.">
+  <meta property="og:image" content="img/timer-running.webp">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <img src="img/favicon.png" alt="">
+      <a class="name" href="./">Tomo</a>
+      <nav>
+        <a href="#download">Download</a>
+        <a class="wide" href="#agents">For AI agents</a>
+        <a href="privacy.html">Privacy</a>
+        <a class="wide" href="https://github.com/roo7690/tomo">Source</a>
+      </nav>
+    </header>
+
+    <div class="hero">
+      <div>
+        <p class="label">友 · friend</p>
+        <h1>A Pomodoro timer built around your agenda.</h1>
+        <p class="lead">Tomo reads your calendar. Focus blocks start the timer on
+          the right task, meetings pause it, and finished pomodoros are written
+          back. A small ink yokai keeps you company.</p>
+        <div class="buttons">
+          <a class="btn primary" href="#download">Download</a>
+          <a class="btn" href="https://github.com/roo7690/tomo">View the source</a>
+        </div>
+        <p class="note">Free and open source (GPL-3.0). No account, no tracking.</p>
+      </div>
+      <img class="shot" src="img/timer-running.webp" width="390" height="844"
+           alt="Tomo's timer screen: 49:45 left in a focus session on a task, with the tanuki mascot.">
+    </div>
+  </div>
+
+  <section>
+    <div class="wrap">
+      <p class="label">How it works</p>
+      <h2>Your calendar already knows when you focus.</h2>
+      <p>Plan focus blocks in the calendar you already use, or in Tomo itself.
+        Tomo turns each block into pomodoros and keeps meetings visible.</p>
+      <div class="cards">
+        <div class="card">
+          <h3>Blocks drive the timer</h3>
+          <p>When a block starts, Tomo offers its first open task. Each block can
+            set its own work, break and round lengths.</p>
+        </div>
+        <div class="card">
+          <h3>Meetings pause it</h3>
+          <p>An event that is not a focus block holds the timer. Press play to
+            focus through it anyway; the meeting stays on screen.</p>
+        </div>
+        <div class="card">
+          <h3>Your calendar, synced</h3>
+          <p>Google, iCloud, Nextcloud, Fastmail, Naver and any CalDAV
+            server. Works offline and syncs when it can.</p>
+        </div>
+      </div>
+      <div class="gallery">
+        <figure>
+          <img src="img/agenda-day.webp" width="390" height="844" loading="lazy"
+               alt="Agenda for today: focus blocks with their tasks, a meeting and tasks for any time.">
+          <figcaption>Today, in time order.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/agenda-overview-meetings.webp" width="390" height="844" loading="lazy"
+               alt="Month overview filtered to meetings.">
+          <figcaption>The month, filtered.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/theme-kitsune.webp" width="390" height="844" loading="lazy"
+               alt="Timer with the kitsune companion and its amber theme.">
+          <figcaption>Five companions.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/mini-running.webp" width="300" height="420" loading="lazy"
+               alt="Desktop mini timer: time left, play and skip, and the rest of today.">
+          <figcaption>Mini timer on desktop; widget on Android.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="agents">
+    <div class="wrap">
+      <p class="label">For AI agents</p>
+      <h2>Let your agent plan the day.</h2>
+      <p>Tomo reads one simple line on each event and task. Paste this into
+        your AI assistant (ChatGPT, Claude, Gemini…), give it access to your
+        calendar, and it plans in a format Tomo understands. Settings in the
+        app has the same text with a Copy button.</p>
+      <pre class="agent" id="instruction">You manage my agenda for the Tomo app.
+Follow this format exactly.
+
+EVENTS = focus blocks
+- Title: "Project · Block name"
+- Description, first line:
+  tomo: work=50 short=10 long=20 rounds=4
+- No tomo line = meeting (timer pauses).
+- Never overlap two blocks.
+
+TASKS = to-dos
+- Title starts with a verb ("Write…").
+- Due date = the day it must be done.
+- List or category = the project.
+- Notes, first line:
+  tomo: est=2 block="Deep work"
+- est = pomodoros; no block = anytime.</pre>
+      <button class="btn" id="copy" type="button">Copy</button>
+    </div>
+  </section>
+
+  <section id="download">
+    <div class="wrap">
+      <p class="label">Download</p>
+      <h2>Free on Linux, Windows and Android.</h2>
+      <p>Version <span id="version">latest</span>. Store listings (Google Play,
+        Microsoft Store) are on the way; until then, download from here.</p>
+      <div class="platforms">
+        <div class="platform">
+          <h3>Linux</h3>
+          <p>Ubuntu, Debian and others, x86_64.</p>
+          <div class="buttons">
+            <a class="btn primary" href="https://github.com/roo7690/tomo/releases/latest/download/tomo-linux-x86_64.deb">.deb</a>
+            <a class="btn" href="https://github.com/roo7690/tomo/releases/latest/download/tomo-linux-x86_64.tar.gz">.tar.gz</a>
+          </div>
+        </div>
+        <div class="platform">
+          <h3>Windows</h3>
+          <p>Windows 10 and 11, x64. Unzip and run tomo.exe.</p>
+          <div class="buttons">
+            <a class="btn primary" href="https://github.com/roo7690/tomo/releases/latest/download/tomo-windows-x86_64.zip">.zip</a>
+          </div>
+        </div>
+        <div class="platform">
+          <h3>Android</h3>
+          <p>Android 8 and later, with a home-screen widget.</p>
+          <div class="buttons">
+            <a class="btn primary" href="https://github.com/roo7690/tomo/releases/latest/download/tomo-android.apk">.apk</a>
+          </div>
+        </div>
+      </div>
+      <p class="note">Windows may warn about an unknown publisher until the
+        Microsoft Store version is out. On Android, allow installs from your
+        browser when asked. All releases and checksums are on
+        <a href="https://github.com/roo7690/tomo/releases">GitHub</a>.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <p class="label">Privacy</p>
+      <h2>Your agenda stays yours.</h2>
+      <p>Tomo talks only to the calendar services you connect. There is no Tomo
+        server, no analytics and no ads. Passwords and tokens live in your
+        system's keyring. <a href="privacy.html">Read the privacy policy</a>.</p>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <span>Tomo · GPL-3.0</span>
+      <a href="privacy.html">Privacy</a>
+      <a href="https://github.com/roo7690/tomo">Source</a>
+      <a href="https://github.com/roo7690/tomo/issues">Report a problem</a>
+      <a href="https://buymeacoffee.com/roo7">Support Tomo</a>
+    </div>
+  </footer>
+
+  <script>
+    // Copy button for the agent instruction.
+    document.getElementById('copy').addEventListener('click', function () {
+      var text = document.getElementById('instruction').textContent;
+      navigator.clipboard.writeText(text).then(function () {
+        var b = document.getElementById('copy');
+        b.textContent = 'Copied';
+        setTimeout(function () { b.textContent = 'Copy'; }, 2000);
+      });
+    });
+    // Show the latest version number from GitHub (no tracking involved).
+    fetch('https://api.github.com/repos/roo7690/tomo/releases/latest')
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (r) { if (r && r.tag_name) document.getElementById('version').textContent = r.tag_name; })
+      .catch(function () {});
+  </script>
+</body>
+</html>

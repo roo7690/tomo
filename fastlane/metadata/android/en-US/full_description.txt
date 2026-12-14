@@ -1,0 +1,22 @@
+Tomo is a Pomodoro timer built around your agenda.
+
+Plan focus blocks in the calendar you already use, or in Tomo. When a block starts, Tomo offers its first open task and runs pomodoros with the block's own lengths. Meetings pause the timer and stay on screen; press play to focus through one anyway. Finished pomodoros are written back to your tasks.
+
+<b>Your calendar, synced</b>
+• Google Calendar and Google Tasks
+• iCloud, Nextcloud, Fastmail, Naver Calendar and any CalDAV server
+• Works offline and syncs in the background
+
+<b>Plan with your AI assistant</b>
+Tomo reads one simple line on each event and task. Copy the instruction from Settings into ChatGPT, Claude or Gemini and let it plan your day in a format Tomo understands.
+
+<b>On your home screen</b>
+A widget shows the time left and the rest of today. The phase-end alarm rings even when Tomo is closed.
+
+<b>A companion</b>
+A sumi-e ink yokai keeps you company: the tanuki, the kitsune, the kappa, the baku or the moon rabbit, each with its own animations.
+
+<b>Private by design</b>
+No account, no ads, no analytics. Tomo talks only to the calendar services you connect. Passwords and tokens stay in the Android Keystore.
+
+Free and open source (GPL-3.0): https://github.com/roo7690/tomo

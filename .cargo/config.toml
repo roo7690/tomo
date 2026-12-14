@@ -1,0 +1,4 @@
+[env]
+# Load fontconfig at runtime instead of linking it, so building does not need
+# the -dev package and the binary runs on any desktop Linux.
+RUST_FONTCONFIG_DLOPEN = "on"

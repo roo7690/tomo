@@ -1,0 +1,661 @@
+// Plan the agenda without an agent: create and edit focus blocks and
+// tasks in the app. Everything is written in the Tomo format (AGENTS.md §6)
+// and synced, so an agent and the app can share the same agenda.
+
+import { Theme } from "theme.slint";
+import { Icon, Icons, IconButton, PillButton, Field, SectionLabel, Scroller } from "components.slint";
+import { Stepper, ToggleRow } from "settings.slint";
+
+// One option of a list picker (calendar, task list, block, length).
+export struct Choice {
+    label: string,
+    sub: string,
+    tint: color,
+    selected: bool,
+}
+
+// One day of the week strip.
+export struct WeekDay {
+    weekday: string,
+    num: string,
+    selected: bool,
+    today: bool,
+}
+
+export struct EditorState {
+    open: bool,
+    // false: focus block, true: task
+    task: bool,
+    heading: string,
+    // Shown above the fields (read-only reason, hints).
+    note: string,
+    read-only: bool,
+    collection-label: string,
+    collection: string,
+    collection-tint: color,
+    collections: [Choice],
+    can-pick-collection: bool,
+    day: string,
+    // The week around `day`, Sunday first.
+    days: [WeekDay],
+    start: string,
+    end: string,
+    length: string,
+    lengths: [Choice],
+    // Other events in the block's time (allowed, shown as a notice).
+    overlap: string,
+    custom: bool,
+    defaults: string,
+    work: int,
+    short: int,
+    long: int,
+    rounds: int,
+    block: string,
+    blocks: [Choice],
+    est: int,
+    done: bool,
+    can-delete: bool,
+    confirm-delete: bool,
+    error: string,
+}
+
+// A text field with a caption, so it stays labelled once filled in.
+component LabeledField inherits VerticalLayout {
+    in property <string> caption;
+    in property <string> placeholder;
+    in-out property <string> text;
+    spacing: 4px;
+    Text { text: root.caption; font-size: 12px; color: Theme.text-2; }
+    Field { placeholder: root.placeholder; text <=> root.text; }
+}
+
+component Caption inherits Text {
+    font-size: 12px;
+    color: Theme.text-2;
+}
+
+// A 44 px round outlined button with an icon.
+component CircleButton inherits Rectangle {
+    in property <string> icon;
+    in property <string> label;
+    in property <bool> enabled: true;
+    callback clicked;
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
+    border-width: 1.5px;
+    border-color: Theme.border;
+    background: touch.pressed ? Theme.surface : transparent;
+    opacity: root.enabled ? 1 : 0.35;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+    Icon { d: root.icon; size: 18px; weight: 2; }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// A drop-down list: the current value, and the options when opened.
+component SelectRow inherits VerticalLayout {
+    in property <string> title;
+    in property <string> value;
+    in property <color> tint: transparent;
+    in property <[Choice]> options;
+    in property <bool> enabled: true;
+    in property <bool> expanded;
+    callback pick(int);
+    callback toggle();
+    Rectangle {
+        height: 60px;
+        accessible-role: combobox;
+        accessible-label: root.title + ": " + root.value;
+        accessible-expanded: root.expanded;
+        accessible-action-default => { if root.enabled { root.toggle(); } }
+        Rectangle {
+            y: parent.height - 1px;
+            height: 1px;
+            background: Theme.line;
+            visible: !root.expanded;
+        }
+        HorizontalLayout {
+            spacing: 10px;
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                Caption { text: root.title; }
+                HorizontalLayout {
+                    spacing: 8px;
+                    if root.tint != transparent: VerticalLayout {
+                        alignment: center;
+                        Rectangle { width: 9px; height: 9px; border-radius: 4.5px; background: root.tint; }
+                    }
+                    Text { text: root.value; font-size: 15px; font-weight: 500; overflow: elide; horizontal-stretch: 1; }
+                }
+            }
+            if root.enabled: VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 44px;
+                    height: 44px;
+                    Icon { d: root.expanded ? Icons.chevron-up : Icons.chevron-down; size: 18px; weight: 2; tint: Theme.text-2; }
+                }
+            }
+        }
+        TouchArea {
+            enabled: root.enabled;
+            mouse-cursor: pointer;
+            clicked => { root.toggle(); }
+        }
+    }
+    if root.expanded: Rectangle {
+        border-radius: 16px;
+        background: Theme.surface;
+        VerticalLayout {
+            padding: 4px;
+            for o[i] in root.options: Rectangle {
+                height: max(48px, option.preferred-height);
+                border-radius: 12px;
+                background: o.selected ? Theme.bg : (option-touch.has-hover ? Theme.track : transparent);
+                accessible-role: list-item;
+                accessible-label: o.label;
+                accessible-item-selected: o.selected;
+                accessible-action-default => { root.pick(i); }
+                option := HorizontalLayout {
+                    padding-left: 12px;
+                    padding-right: 12px;
+                    padding-top: 6px;
+                    padding-bottom: 6px;
+                    spacing: 10px;
+                    if o.tint != transparent: VerticalLayout {
+                        alignment: center;
+                        Rectangle { width: 9px; height: 9px; border-radius: 4.5px; background: o.tint; }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 1;
+                        Text { text: o.label; font-size: 14px; font-weight: o.selected ? 600 : 400; overflow: elide; }
+                        if o.sub != "": Text { text: o.sub; font-size: 11px; color: Theme.text-2; overflow: elide; }
+                    }
+                    if o.selected: VerticalLayout {
+                        alignment: center;
+                        Icon { d: Icons.check; size: 16px; weight: 2.2; }
+                    }
+                }
+                option-touch := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.pick(i); }
+                }
+            }
+        }
+    }
+}
+
+// Week strip: tap a day, or move a week back or forward.
+component DayStrip inherits VerticalLayout {
+    in property <string> title;
+    in property <string> value;
+    in property <[WeekDay]> days;
+    callback pick(int);
+    callback shift(int);
+    spacing: 6px;
+    padding-top: 8px;
+    padding-bottom: 10px;
+    HorizontalLayout {
+        spacing: 4px;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            Caption { text: root.title; }
+            Text { text: root.value; font-size: 15px; font-weight: 500; overflow: elide; }
+        }
+        CircleButton { icon: Icons.chevron-left; label: "Previous week"; clicked => { root.shift(-1); } }
+        CircleButton { icon: Icons.chevron-right; label: "Next week"; clicked => { root.shift(1); } }
+    }
+    HorizontalLayout {
+        spacing: 4px;
+        for d[i] in root.days: Rectangle {
+            horizontal-stretch: 1;
+            height: 52px;
+            border-radius: 14px;
+            background: d.selected ? Theme.ink : (cell-touch.has-hover ? Theme.surface : transparent);
+            border-width: d.today && !d.selected ? 1.5px : 0px;
+            border-color: Theme.border;
+            accessible-role: button;
+            accessible-label: d.weekday + " " + d.num;
+            accessible-item-selected: d.selected;
+            accessible-action-default => { root.pick(i); }
+            VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+                Text {
+                    text: d.weekday;
+                    horizontal-alignment: center;
+                    font-size: 11px;
+                    font-weight: 600;
+                    color: d.selected ? #FFFFFF : Theme.text-2;
+                }
+                Text {
+                    text: d.num;
+                    horizontal-alignment: center;
+                    font-size: 15px;
+                    font-weight: d.selected || d.today ? 600 : 400;
+                    color: d.selected ? #FFFFFF : Theme.ink;
+                }
+            }
+            cell-touch := TouchArea {
+                mouse-cursor: pointer;
+                clicked => { root.pick(i); }
+            }
+        }
+    }
+    Rectangle { height: 1px; background: Theme.line; }
+}
+
+// "Starts   −  10:30  +" on quarter-hour steps.
+component TimeRow inherits Rectangle {
+    in property <string> title;
+    in property <string> value;
+    in property <string> hint;
+    callback step(int);
+    height: 60px;
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.line;
+    }
+    HorizontalLayout {
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            Text { text: root.title; font-size: 15px; }
+            if root.hint != "": Caption { text: root.hint; font-size: 11px; }
+        }
+        VerticalLayout {
+            alignment: center;
+            CircleButton { icon: Icons.minus; label: "15 minutes earlier, " + root.title; clicked => { root.step(-1); } }
+        }
+        Text {
+            text: root.value;
+            width: 84px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            font-size: 20px;
+            font-weight: 500;
+        }
+        VerticalLayout {
+            alignment: center;
+            CircleButton { icon: Icons.plus; label: "15 minutes later, " + root.title; clicked => { root.step(1); } }
+        }
+    }
+}
+
+// A horizontally scrolling row of choice pills.
+component ChipRow inherits VerticalLayout {
+    in property <string> title;
+    in property <[Choice]> options;
+    callback pick(int);
+    spacing: 6px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    Caption { text: root.title; }
+    Flickable {
+        height: 36px;
+        content-width: chips.preferred-width;
+        chips := HorizontalLayout {
+            spacing: 8px;
+            for o[i] in root.options: Rectangle {
+                width: chip-text.preferred-width + 28px;
+                height: 36px;
+                border-radius: 18px;
+                background: o.selected ? Theme.ink : (chip-touch.has-hover ? Theme.surface : Theme.bg);
+                border-width: o.selected ? 0px : 1.5px;
+                border-color: Theme.border;
+                accessible-role: button;
+                accessible-label: root.title + " " + o.label;
+                accessible-item-selected: o.selected;
+                accessible-action-default => { root.pick(i); }
+                chip-text := Text {
+                    text: o.label;
+                    font-size: 13px;
+                    font-weight: 500;
+                    color: o.selected ? #FFFFFF : Theme.ink;
+                }
+                chip-touch := TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { root.pick(i); }
+                }
+            }
+        }
+    }
+}
+
+export component EditorSheet inherits Rectangle {
+    in property <EditorState> state;
+    in-out property <string> title-text;
+    in-out property <string> project-text;
+    // Fields: "collection", "day", "start", "end", "block", "work",
+    // "short", "long", "rounds", "est".
+    callback step(string, int);
+    // Pick option `i` of "collection", "day", "length" or "block".
+    callback pick(string, int);
+    callback set-value(string, int);
+    callback toggle(string, bool);
+    callback save();
+    callback delete();
+    callback close();
+    // Which drop-down is open: "collection", "block" or "".
+    property <string> open-list;
+    background: #00000059;
+    TouchArea { clicked => { root.close(); } }
+    Rectangle {
+        y: parent.height - self.height;
+        height: min(sheet.preferred-height, root.height - 24px);
+        background: Theme.bg;
+        border-top-left-radius: 24px;
+        border-top-right-radius: 24px;
+        TouchArea { }
+        Scroller {
+            width: 100%;
+            height: 100%;
+            sheet := VerticalLayout {
+                alignment: start;
+                padding: 24px;
+                padding-top: 20px;
+                padding-bottom: 28px;
+                spacing: 6px;
+                HorizontalLayout {
+                    Text {
+                        text: root.state.heading;
+                        font-size: 22px;
+                        font-weight: 600;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+                    IconButton {
+                        icon: Icons.close;
+                        icon-size: 18px;
+                        label: "Close";
+                        clicked => { root.close(); }
+                    }
+                }
+                if root.state.note != "": Text {
+                    text: root.state.note;
+                    wrap: word-wrap;
+                    font-size: 13px;
+                    color: Theme.body-2;
+                }
+
+                // ---- focus block --------------------------------------
+                if !root.state.task: VerticalLayout {
+                    spacing: 8px;
+                    padding-top: 6px;
+                    LabeledField { caption: "Block name"; placeholder: "e.g. Deep work"; text <=> root.title-text; }
+                    LabeledField { caption: "Project (optional)"; placeholder: "e.g. Work"; text <=> root.project-text; }
+                }
+                if !root.state.task: VerticalLayout {
+                    SelectRow {
+                        title: root.state.collection-label;
+                        value: root.state.collection;
+                        tint: root.state.collection-tint;
+                        options: root.state.collections;
+                        enabled: root.state.can-pick-collection;
+                        expanded: root.open-list == "collection";
+                        pick(i) => { root.open-list = ""; root.pick("collection", i); }
+                        toggle => { root.open-list = root.open-list == "collection" ? "" : "collection"; }
+                    }
+                    DayStrip {
+                        title: "Day";
+                        value: root.state.day;
+                        days: root.state.days;
+                        pick(i) => { root.pick("day", i); }
+                        shift(d) => { root.step("day", d * 7); }
+                    }
+                    TimeRow {
+                        title: "Starts";
+                        value: root.state.start;
+                        step(d) => { root.step("start", d); }
+                    }
+                    TimeRow {
+                        title: "Ends";
+                        value: root.state.end;
+                        step(d) => { root.step("end", d); }
+                    }
+                    ChipRow {
+                        title: "Length · " + root.state.length;
+                        options: root.state.lengths;
+                        pick(i) => { root.pick("length", i); }
+                    }
+                    if root.state.overlap != "": Rectangle {
+                        border-radius: 14px;
+                        background: Theme.surface;
+                        height: overlap-row.preferred-height;
+                        overlap-row := HorizontalLayout {
+                            padding: 12px;
+                            spacing: 10px;
+                            VerticalLayout {
+                                alignment: start;
+                                Icon { d: Icons.info; size: 16px; tint: Theme.ink; }
+                            }
+                            Text {
+                                text: root.state.overlap;
+                                wrap: word-wrap;
+                                font-size: 12px;
+                                color: Theme.body-2;
+                                horizontal-stretch: 1;
+                            }
+                        }
+                    }
+                    ToggleRow {
+                        title: "Own timer values";
+                        description: root.state.custom ? "Saved in the block's tomo: line" : root.state.defaults;
+                        on: root.state.custom;
+                        toggled(v) => { root.toggle("custom", v); }
+                    }
+                    if root.state.custom: VerticalLayout {
+                        Stepper {
+                            title: "Focus";
+                            unit: "minutes";
+                            value: root.state.work;
+                            min: 1;
+                            max: 180;
+                            changed(v) => { root.set-value("work", v); }
+                        }
+                        Stepper {
+                            title: "Short break";
+                            unit: "minutes";
+                            value: root.state.short;
+                            min: 0;
+                            max: 60;
+                            changed(v) => { root.set-value("short", v); }
+                        }
+                        Stepper {
+                            title: "Long break";
+                            unit: "minutes";
+                            value: root.state.long;
+                            min: 0;
+                            max: 120;
+                            changed(v) => { root.set-value("long", v); }
+                        }
+                        Stepper {
+                            title: "Rounds";
+                            unit: "focus sessions per cycle";
+                            value: root.state.rounds;
+                            min: 1;
+                            max: 12;
+                            changed(v) => { root.set-value("rounds", v); }
+                        }
+                    }
+                }
+
+                // ---- task ---------------------------------------------
+                if root.state.task: VerticalLayout {
+                    padding-top: 6px;
+                    LabeledField { caption: "Task"; placeholder: "Start with a verb, e.g. Write the intro"; text <=> root.title-text; }
+                }
+                if root.state.task: VerticalLayout {
+                    SelectRow {
+                        title: root.state.collection-label;
+                        value: root.state.collection;
+                        tint: root.state.collection-tint;
+                        options: root.state.collections;
+                        enabled: root.state.can-pick-collection;
+                        expanded: root.open-list == "collection";
+                        pick(i) => { root.open-list = ""; root.pick("collection", i); }
+                        toggle => { root.open-list = root.open-list == "collection" ? "" : "collection"; }
+                    }
+                    DayStrip {
+                        title: "Due";
+                        value: root.state.day;
+                        days: root.state.days;
+                        pick(i) => { root.pick("day", i); }
+                        shift(d) => { root.step("day", d * 7); }
+                    }
+                    SelectRow {
+                        title: "Block";
+                        value: root.state.block;
+                        options: root.state.blocks;
+                        enabled: root.state.blocks.length > 1;
+                        expanded: root.open-list == "block";
+                        pick(i) => { root.open-list = ""; root.pick("block", i); }
+                        toggle => { root.open-list = root.open-list == "block" ? "" : "block"; }
+                    }
+                    Stepper {
+                        title: "Estimate";
+                        unit: root.state.est == 0 ? "pomodoros · not set" : "pomodoros";
+                        value: root.state.est;
+                        min: 0;
+                        max: 20;
+                        changed(v) => { root.set-value("est", v); }
+                    }
+                    ToggleRow {
+                        title: "Done";
+                        description: "Completed tasks stay listed, struck through";
+                        on: root.state.done;
+                        rule: false;
+                        toggled(v) => { root.toggle("done", v); }
+                    }
+                }
+
+                if root.state.error != "": Text {
+                    text: root.state.error;
+                    wrap: word-wrap;
+                    font-size: 13px;
+                    color: #8A4B10;
+                }
+                HorizontalLayout {
+                    padding-top: 10px;
+                    spacing: 12px;
+                    if root.state.can-delete: PillButton {
+                        text: root.state.confirm-delete ? "Tap again to delete" : "Delete";
+                        clicked => { root.delete(); }
+                    }
+                    PillButton {
+                        horizontal-stretch: 1;
+                        text: "Save";
+                        primary: true;
+                        enabled: !root.state.read-only && root.title-text != "";
+                        clicked => { root.save(); }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// The "+" sheet: plan by hand, or hand the format to an agent.
+export component NewItemSheet inherits Rectangle {
+    callback close();
+    callback new-block();
+    callback new-task();
+    callback copy-instruction();
+    background: #00000059;
+    TouchArea { clicked => { root.close(); } }
+    Rectangle {
+        y: parent.height - self.height;
+        height: sheet.preferred-height;
+        background: Theme.bg;
+        border-top-left-radius: 24px;
+        border-top-right-radius: 24px;
+        TouchArea { }
+        sheet := VerticalLayout {
+            padding: 24px;
+            padding-bottom: 32px;
+            spacing: 4px;
+            HorizontalLayout {
+                Text {
+                    text: "Add to your agenda";
+                    font-size: 22px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+                IconButton {
+                    icon: Icons.close;
+                    icon-size: 18px;
+                    label: "Close";
+                    clicked => { root.close(); }
+                }
+            }
+            for c[i] in [
+                { title: "Focus block", text: "Time in your calendar with its own timer plan", icon: Icons.tab-timer },
+                { title: "Task", text: "A to-do, inside a block or for anytime that day", icon: Icons.check },
+            ]: Rectangle {
+                height: 64px;
+                accessible-role: button;
+                accessible-label: c.title;
+                accessible-action-default => { if i == 0 { root.new-block(); } else { root.new-task(); } }
+                Rectangle {
+                    y: parent.height - 1px;
+                    height: 1px;
+                    background: Theme.line;
+                }
+                HorizontalLayout {
+                    spacing: 12px;
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 40px;
+                            height: 40px;
+                            border-radius: 12px;
+                            background: Theme.surface;
+                            Icon { d: c.icon; size: 20px; }
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        horizontal-stretch: 1;
+                        Text { text: c.title; font-size: 15px; font-weight: 600; }
+                        Text { text: c.text; font-size: 12px; color: Theme.text-2; wrap: word-wrap; }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Icon { d: Icons.chevron-right; size: 16px; weight: 2; tint: Theme.text-3; }
+                    }
+                }
+                TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { if i == 0 { root.new-block(); } else { root.new-task(); } }
+                }
+            }
+            VerticalLayout {
+                padding-top: 14px;
+                spacing: 10px;
+                SectionLabel { text: "USING AN AI AGENT?"; }
+                Text {
+                    text: "Give it the agent instruction. What it writes and what you add here land in the same agenda.";
+                    wrap: word-wrap;
+                    font-size: 13px;
+                    color: Theme.body-2;
+                }
+                PillButton {
+                    text: "Copy agent instruction";
+                    clicked => { root.copy-instruction(); }
+                }
+            }
+        }
+    }
+}

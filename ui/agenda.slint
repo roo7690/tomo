@@ -1,0 +1,860 @@
+// Agenda · Day (Tasks.dc.html) and Agenda · Overview (Calendar.dc.html).
+
+import { Theme } from "theme.slint";
+import { Icon, Icons, Dot, IconButton, Segmented, SectionLabel, PillButton, Scroller } from "components.slint";
+
+export struct TaskRow {
+    id: string,
+    title: string,
+    meta: string,
+    progress: string,
+    done: bool,
+    current: bool,
+    off-format: bool,
+}
+
+export struct AgendaEntry {
+    id: string,
+    meeting: bool,
+    start: string,
+    end: string,
+    title: string,
+    summary: string,
+    bg: color,
+    fg2: color,
+    rule: color,
+    off-format: bool,
+    tasks: [TaskRow],
+}
+
+export struct NowCard {
+    visible: bool,
+    label: string,
+    title: string,
+    sub: string,
+    accent: color,
+}
+
+export struct DayCell {
+    key: string,
+    label: string,
+    in-month: bool,
+    today: bool,
+    selected: bool,
+    blocks: bool,
+    meetings: bool,
+    tasks: bool,
+}
+
+export struct OverviewBlock {
+    id: string,
+    time: string,
+    title: string,
+    count: string,
+    bg: color,
+    fg2: color,
+    // A meeting (no tomo: line): not editable as a block.
+    meeting: bool,
+}
+
+export struct UpcomingRow {
+    id: string,
+    title: string,
+    meta: string,
+    progress: string,
+    dot: color,
+}
+
+export struct DayView {
+    date-label: string,
+    title: string,
+    now: NowCard,
+    entries: [AgendaEntry],
+    anytime: [TaskRow],
+    has-accounts: bool,
+    empty: bool,
+}
+
+export struct OverviewView {
+    month-label: string,
+    cells: [DayCell],
+    selected-label: string,
+    selected-summary: string,
+    blocks: [OverviewBlock],
+    upcoming-label: string,
+    upcoming: [UpcomingRow],
+    day-tasks: [UpcomingRow],
+}
+
+// Small pencil button: opens the editor for a row.
+component EditButton inherits Rectangle {
+    in property <string> label;
+    in property <color> tint: Theme.text-2;
+    callback clicked;
+    width: 36px;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    Icon { d: Icons.pencil; size: 15px; weight: 1.8; tint: root.tint; }
+    TouchArea {
+        // A 44 px target around the 36 px slot.
+        x: -4px;
+        width: 44px;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+component Strike inherits Rectangle {
+    in property <string> text;
+    in property <length> font-size: 15px;
+    in property <color> fg;
+    height: t.preferred-height;
+    t := Text {
+        x: 0;
+        text: root.text;
+        font-size: root.font-size;
+        color: root.fg;
+        overflow: elide;
+        width: min(self.preferred-width, root.width);
+    }
+    Rectangle {
+        x: 0;
+        y: root.height / 2;
+        width: t.width;
+        height: 1px;
+        background: root.fg;
+    }
+}
+
+component BlockTask inherits Rectangle {
+    in property <TaskRow> task;
+    in property <color> fg2;
+    in property <color> rule;
+    in property <bool> flag;
+    callback picked(string);
+    callback edit(string);
+    height: 36px;
+    accessible-role: button;
+    accessible-label: root.task.title;
+    accessible-action-default => { root.picked(root.task.id); }
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: root.rule;
+    }
+    HorizontalLayout {
+        spacing: 10px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 18px;
+                height: 18px;
+                border-radius: 9px;
+                border-width: root.task.done ? 0px : 1.5px;
+                border-color: root.task.current ? Theme.ink : root.fg2;
+                background: root.task.done ? Theme.ink : transparent;
+                if root.task.done: Icon { d: Icons.check; size: 12px; weight: 3; tint: #FFFFFF; }
+            }
+        }
+        if !root.task.done: Text {
+            text: root.task.title;
+            font-size: 14px;
+            font-weight: root.task.current ? 500 : 400;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+        if root.task.done: VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            Strike { text: root.task.title; font-size: 14px; fg: Theme.text-3; }
+        }
+        if root.flag && root.task.off-format: VerticalLayout {
+            alignment: center;
+            Dot { size: 6px; tint: Theme.warn; accessible-role: text; accessible-label: "Off format"; }
+        }
+        Text {
+            text: root.task.progress;
+            font-size: 12px;
+            color: root.fg2;
+            vertical-alignment: center;
+        }
+        EditButton {
+            label: "Edit " + root.task.title;
+            tint: root.fg2;
+            clicked => { root.edit(root.task.id); }
+        }
+    }
+    TouchArea {
+        width: parent.width - 36px;
+        x: 0;
+        mouse-cursor: pointer;
+        clicked => { root.picked(root.task.id); }
+    }
+}
+
+component AnytimeRow inherits Rectangle {
+    in property <TaskRow> task;
+    in property <bool> flag;
+    callback picked(string);
+    callback edit(string);
+    height: 50px;
+    accessible-role: button;
+    accessible-label: root.task.title;
+    accessible-action-default => { root.picked(root.task.id); }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.line;
+    }
+    HorizontalLayout {
+        spacing: 14px;
+        if !root.task.done: VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 22px;
+                height: 22px;
+                border-radius: 11px;
+                border-width: 1.5px;
+                border-color: root.task.current ? Theme.ink : Theme.todo-ring;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            spacing: 2px;
+            if !root.task.done: Text {
+                text: root.task.title;
+                font-size: 15px;
+                font-weight: root.task.current ? 500 : 400;
+                overflow: elide;
+            }
+            if root.task.done: Strike { text: root.task.title; fg: Theme.text-3; }
+            Text {
+                text: root.task.meta;
+                font-size: 12px;
+                color: root.task.done ? Theme.text-3 : Theme.text-2;
+                overflow: elide;
+            }
+        }
+        if root.flag && root.task.off-format: VerticalLayout {
+            alignment: center;
+            Dot { size: 6px; tint: Theme.warn; accessible-role: text; accessible-label: "Off format"; }
+        }
+        Text {
+            text: root.task.progress;
+            font-size: 12px;
+            color: root.task.done ? Theme.text-3 : Theme.text-2;
+            vertical-alignment: center;
+        }
+        EditButton {
+            label: "Edit " + root.task.title;
+            clicked => { root.edit(root.task.id); }
+        }
+    }
+    TouchArea {
+        width: parent.width - 36px;
+        x: 0;
+        mouse-cursor: pointer;
+        clicked => { root.picked(root.task.id); }
+    }
+}
+
+export component DayScreen inherits Rectangle {
+    in property <DayView> view;
+    in property <bool> flag-off-format;
+    callback switch-view(int);
+    callback open-timer();
+    callback pick-task(string);
+    callback add();
+    callback open-accounts();
+    callback edit-block(string);
+    callback edit-task(string);
+    // 0 all, 1 blocks, 2 meetings, 3 tasks.
+    in-out property <int> filter;
+    property <bool> show-blocks: root.filter == 0 || root.filter == 1;
+    property <bool> show-meetings: root.filter == 0 || root.filter == 2;
+    property <bool> show-tasks: root.filter == 0 || root.filter == 3;
+    background: Theme.bg;
+
+    VerticalLayout {
+        HorizontalLayout {
+            padding-top: 22px;
+            padding-left: 24px;
+            padding-right: 20px;
+            alignment: space-between;
+            VerticalLayout {
+                SectionLabel { text: root.view.date-label; }
+                Text {
+                    text: root.view.title;
+                    font-size: 28px;
+                    font-weight: 600;
+                    letter-spacing: -0.5px;
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 44px;
+                    height: 44px;
+                    border-radius: 22px;
+                    background: Theme.ink;
+                    accessible-role: button;
+                    accessible-label: "New task or block";
+                    accessible-action-default => { root.add(); }
+                    Icon { d: Icons.plus; tint: #FFFFFF; size: 20px; weight: 2; }
+                    TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.add(); }
+                    }
+                }
+            }
+        }
+        HorizontalLayout {
+            padding-top: 14px;
+            padding-left: 20px;
+            padding-right: 20px;
+            Segmented {
+                left: "Day";
+                right: "Overview";
+                selected: 0;
+                changed(i) => { root.switch-view(i); }
+            }
+        }
+
+        Scroller {
+            vertical-stretch: 1;
+            VerticalLayout {
+                alignment: start;
+                padding-bottom: 16px;
+                if root.view.now.visible: HorizontalLayout {
+                    padding-top: 14px;
+                    padding-left: 20px;
+                    padding-right: 20px;
+                    Rectangle {
+                        border-radius: 22px;
+                        background: Theme.ink;
+                        height: now-layout.preferred-height;
+                        now-layout := HorizontalLayout {
+                            padding: 14px;
+                            padding-left: 18px;
+                            spacing: 14px;
+                            VerticalLayout {
+                                spacing: 4px;
+                                horizontal-stretch: 1;
+                                Text {
+                                    text: root.view.now.label;
+                                    font-size: 11px;
+                                    font-weight: 600;
+                                    letter-spacing: 2px;
+                                    color: root.view.now.accent;
+                                }
+                                Text {
+                                    text: root.view.now.title;
+                                    font-size: 16px;
+                                    font-weight: 600;
+                                    color: #FFFFFF;
+                                    overflow: elide;
+                                }
+                                Text {
+                                    text: root.view.now.sub;
+                                    font-size: 12px;
+                                    color: Theme.now-sub;
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    width: 46px;
+                                    height: 46px;
+                                    border-radius: 23px;
+                                    background: root.view.now.accent;
+                                    accessible-role: button;
+                                    accessible-label: "Open timer";
+                                    accessible-action-default => { root.open-timer(); }
+                                    Icon { d: Icons.play; filled: true; size: 18px; }
+                                    TouchArea {
+                                        mouse-cursor: pointer;
+                                        clicked => { root.open-timer(); }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    padding-top: 18px;
+                    padding-left: 20px;
+                    padding-right: 20px;
+                    spacing: 10px;
+                    for e in root.view.entries: HorizontalLayout {
+                        spacing: 12px;
+                        VerticalLayout {
+                            width: 40px;
+                            padding-top: e.meeting ? 10px : 14px;
+                            alignment: start;
+                            Text { text: e.start; font-size: 12px; color: Theme.text-2; }
+                            if !e.meeting: Text { text: e.end; font-size: 12px; color: Theme.text-2; }
+                        }
+                        if !e.meeting: Rectangle {
+                            horizontal-stretch: 1;
+                            border-radius: 18px;
+                            background: e.bg;
+                            height: block-layout.preferred-height;
+                            block-layout := VerticalLayout {
+                                padding-top: 12px;
+                                padding-bottom: 12px;
+                                padding-left: 14px;
+                                padding-right: 14px;
+                                spacing: 4px;
+                                HorizontalLayout {
+                                    spacing: 8px;
+                                    Text {
+                                        text: e.title;
+                                        font-size: 15px;
+                                        font-weight: 600;
+                                        overflow: elide;
+                                        horizontal-stretch: 1;
+                                    }
+                                    if root.flag-off-format && e.off-format: VerticalLayout {
+                                        alignment: center;
+                                        Dot { size: 6px; tint: Theme.warn; accessible-role: text; accessible-label: "Off format"; }
+                                    }
+                                    Text {
+                                        text: e.summary;
+                                        font-size: 11px;
+                                        color: e.fg2;
+                                        vertical-alignment: center;
+                                    }
+                                    EditButton {
+                                        height: 24px;
+                                        label: "Edit " + e.title;
+                                        tint: e.fg2;
+                                        clicked => { root.edit-block(e.id); }
+                                    }
+                                }
+                                for t in e.tasks: BlockTask {
+                                    task: t;
+                                    fg2: e.fg2;
+                                    rule: e.rule;
+                                    flag: root.flag-off-format;
+                                    picked(id) => { root.pick-task(id); }
+                                    edit(id) => { root.edit-task(id); }
+                                }
+                            }
+                        }
+                        if e.meeting: Rectangle {
+                            horizontal-stretch: 1;
+                            border-radius: 18px;
+                            background: Theme.surface;
+                            height: 42px;
+                            HorizontalLayout {
+                                padding-left: 14px;
+                                padding-right: 14px;
+                                spacing: 8px;
+                                Text {
+                                    text: e.title;
+                                    font-size: 15px;
+                                    font-weight: 600;
+                                    color: Theme.meeting-title;
+                                    vertical-alignment: center;
+                                    overflow: elide;
+                                    horizontal-stretch: 1;
+                                }
+                                Text {
+                                    text: "Meeting · timer paused";
+                                    font-size: 11px;
+                                    color: Theme.text-2;
+                                    vertical-alignment: center;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if root.view.anytime.length > 0: VerticalLayout {
+                    padding-top: 18px;
+                    padding-left: 24px;
+                    padding-right: 24px;
+                    SectionLabel { text: "ANYTIME TODAY"; }
+                    VerticalLayout {
+                        padding-top: 2px;
+                        for t in root.view.anytime: AnytimeRow {
+                            task: t;
+                            flag: root.flag-off-format;
+                            picked(id) => { root.pick-task(id); }
+                            edit(id) => { root.edit-task(id); }
+                        }
+                    }
+                }
+
+                if root.view.empty: VerticalLayout {
+                    padding: 32px;
+                    spacing: 16px;
+                    Text {
+                        text: root.view.has-accounts
+                            ? "Nothing planned today. Add a focus block or a task with +, or let your agent plan in the Tomo format."
+                            : "Connect a calendar to see your agenda.";
+                        wrap: word-wrap;
+                        horizontal-alignment: center;
+                        font-size: 14px;
+                        color: Theme.text-2;
+                    }
+                    if !root.view.has-accounts: HorizontalLayout {
+                        alignment: center;
+                        PillButton {
+                            text: "Add account";
+                            primary: true;
+                            clicked => { root.open-accounts(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+component UpcomingItem inherits Rectangle {
+    in property <UpcomingRow> item;
+    callback clicked;
+    height: 50px;
+    accessible-role: button;
+    accessible-label: "Edit " + root.item.title;
+    accessible-action-default => { root.clicked(); }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.line;
+    }
+    HorizontalLayout {
+        spacing: 14px;
+        VerticalLayout { alignment: center; Dot { size: 10px; tint: root.item.dot; } }
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+            Text { text: root.item.title; font-size: 15px; overflow: elide; }
+            Text { text: root.item.meta; font-size: 12px; color: Theme.text-2; overflow: elide; }
+        }
+        Text {
+            text: root.item.progress;
+            font-size: 12px;
+            color: Theme.text-2;
+            vertical-alignment: center;
+        }
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component OverviewScreen inherits Rectangle {
+    in property <OverviewView> view;
+    callback switch-view(int);
+    callback month-step(int);
+    callback select-day(string);
+    callback add();
+    callback edit-block(string);
+    callback edit-task(string);
+    // 0 all, 1 blocks, 2 meetings, 3 tasks.
+    in-out property <int> filter;
+    property <bool> show-blocks: root.filter == 0 || root.filter == 1;
+    property <bool> show-meetings: root.filter == 0 || root.filter == 2;
+    property <bool> show-tasks: root.filter == 0 || root.filter == 3;
+    background: Theme.bg;
+
+    VerticalLayout {
+        HorizontalLayout {
+            padding-top: 22px;
+            padding-left: 24px;
+            padding-right: 12px;
+            Text {
+                text: root.view.month-label;
+                font-size: 22px;
+                font-weight: 600;
+                letter-spacing: -0.3px;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            IconButton {
+                icon: Icons.chevron-left;
+                icon-size: 20px;
+                label: "Previous month";
+                clicked => { root.month-step(-1); }
+            }
+            IconButton {
+                icon: Icons.chevron-right;
+                icon-size: 20px;
+                label: "Next month";
+                clicked => { root.month-step(1); }
+            }
+        }
+        HorizontalLayout {
+            padding-top: 10px;
+            padding-left: 20px;
+            padding-right: 20px;
+            Segmented {
+                left: "Day";
+                right: "Overview";
+                selected: 1;
+                changed(i) => { root.switch-view(i); }
+            }
+        }
+
+        Scroller {
+            vertical-stretch: 1;
+            VerticalLayout {
+                alignment: start;
+                padding-bottom: 16px;
+                HorizontalLayout {
+                    padding-top: 12px;
+                    padding-left: 16px;
+                    padding-right: 16px;
+                    for d in ["S", "M", "T", "W", "T", "F", "S"]: Text {
+                        text: d;
+                        horizontal-alignment: center;
+                        horizontal-stretch: 1;
+                        font-size: 11px;
+                        font-weight: 600;
+                        color: Theme.text-3;
+                    }
+                }
+                HorizontalLayout {
+                    padding-top: 4px;
+                    padding-left: 16px;
+                    padding-right: 16px;
+                    grid := Rectangle {
+                        height: ceil(root.view.cells.length / 7) * 42px;
+                        for c[i] in root.view.cells: Rectangle {
+                            x: mod(i, 7) * grid.width / 7;
+                            y: floor(i / 7) * 42px;
+                            width: grid.width / 7;
+                            height: 40px;
+                            accessible-role: button;
+                            accessible-label: c.label;
+                            accessible-item-selected: c.selected;
+                            accessible-action-default => { root.select-day(c.key); }
+                            VerticalLayout {
+                                alignment: center;
+                                spacing: 2px;
+                                HorizontalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        width: 30px;
+                                        height: 30px;
+                                        border-radius: 15px;
+                                        background: c.selected ? Theme.ink : transparent;
+                                        border-width: c.today && !c.selected ? 1.5px : 0px;
+                                        border-color: Theme.ink;
+                                        Text {
+                                            text: c.label;
+                                            font-size: 14px;
+                                            font-weight: c.selected || c.today ? 600 : 400;
+                                            color: c.selected ? #FFFFFF : (c.in-month ? Theme.ink : Theme.outside-month);
+                                        }
+                                    }
+                                }
+                                HorizontalLayout {
+                                    alignment: center;
+                                    spacing: 3px;
+                                    height: 4px;
+                                    if c.blocks && root.show-blocks && c.in-month: Rectangle {
+                                        width: 4px;
+                                        border-radius: 2px;
+                                        background: Theme.ink;
+                                    }
+                                    if c.meetings && root.show-meetings && c.in-month: Rectangle {
+                                        width: 4px;
+                                        border-radius: 2px;
+                                        background: Theme.text-3;
+                                    }
+                                    if c.tasks && root.show-tasks && c.in-month: Rectangle {
+                                        width: 4px;
+                                        border-radius: 2px;
+                                        border-width: 1px;
+                                        border-color: Theme.ink;
+                                    }
+                                }
+                            }
+                            TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.select-day(c.key); }
+                            }
+                        }
+                    }
+                }
+                // Legend and filter in one: each chip shows its grid mark.
+                Flickable {
+                    height: 44px;
+                    content-width: filters.preferred-width;
+                    filters := HorizontalLayout {
+                        padding-left: 20px;
+                        padding-right: 20px;
+                        padding-top: 6px;
+                        padding-bottom: 6px;
+                        spacing: 8px;
+                        for f[i] in [
+                            { label: "All", mark: 0 },
+                            { label: "Blocks", mark: 1 },
+                            { label: "Meetings", mark: 2 },
+                            { label: "Tasks", mark: 3 },
+                        ]: chip := Rectangle {
+                            property <bool> on: root.filter == i;
+                            width: filter-row.preferred-width;
+                            border-radius: 16px;
+                            background: self.on ? Theme.ink : (filter-touch.has-hover ? Theme.surface : Theme.bg);
+                            border-width: self.on ? 0px : 1.5px;
+                            border-color: Theme.border;
+                            accessible-role: button;
+                            accessible-label: "Show " + f.label;
+                            accessible-item-selected: self.on;
+                            accessible-action-default => { root.filter = i; }
+                            filter-row := HorizontalLayout {
+                                padding-left: 12px;
+                                padding-right: 12px;
+                                spacing: 6px;
+                                if f.mark > 0: VerticalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        width: 6px;
+                                        height: 6px;
+                                        border-radius: 3px;
+                                        background: f.mark == 1 ? (chip.on ? #FFFFFF : Theme.ink) : (f.mark == 2 ? Theme.text-3 : transparent);
+                                        border-width: f.mark == 3 ? 1px : 0px;
+                                        border-color: chip.on ? #FFFFFF : Theme.ink;
+                                    }
+                                }
+                                Text {
+                                    text: f.label;
+                                    font-size: 12px;
+                                    font-weight: 500;
+                                    color: chip.on ? #FFFFFF : Theme.ink;
+                                    vertical-alignment: center;
+                                }
+                            }
+                            filter-touch := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.filter = i; }
+                            }
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    padding-top: 12px;
+                    Rectangle {
+                        height: 1px;
+                        background: Theme.line;
+                    }
+                }
+                HorizontalLayout {
+                    padding-top: 14px;
+                    padding-bottom: 8px;
+                    padding-left: 24px;
+                    padding-right: 24px;
+                    Text {
+                        text: root.view.selected-label;
+                        font-size: 15px;
+                        font-weight: 600;
+                        horizontal-stretch: 1;
+                    }
+                    Text {
+                        text: root.view.selected-summary;
+                        font-size: 12px;
+                        color: Theme.text-2;
+                        vertical-alignment: center;
+                    }
+                    Rectangle {
+                        width: 44px;
+                        accessible-role: button;
+                        accessible-label: "Add to " + root.view.selected-label;
+                        accessible-action-default => { root.add(); }
+                        Rectangle {
+                            x: parent.width - self.width;
+                            width: 28px;
+                            height: 28px;
+                            border-radius: 14px;
+                            background: Theme.ink;
+                            Icon { d: Icons.plus; tint: #FFFFFF; size: 16px; weight: 2.2; }
+                        }
+                        TouchArea {
+                            height: 44px;
+                            mouse-cursor: pointer;
+                            clicked => { root.add(); }
+                        }
+                    }
+                }
+                VerticalLayout {
+                    padding-left: 20px;
+                    padding-right: 20px;
+                    spacing: 8px;
+                    for b in root.view.blocks: VerticalLayout {
+                      if b.meeting ? root.show-meetings : root.show-blocks: Rectangle {
+                        height: 44px;
+                        border-radius: 16px;
+                        background: b.meeting ? Theme.surface : b.bg;
+                        accessible-role: button;
+                        accessible-label: b.meeting ? "Meeting " + b.title + ", " + b.time : "Edit " + b.title;
+                        accessible-action-default => { if !b.meeting { root.edit-block(b.id); } }
+                        if !b.meeting: TouchArea {
+                            mouse-cursor: pointer;
+                            clicked => { root.edit-block(b.id); }
+                        }
+                        HorizontalLayout {
+                            padding-left: 14px;
+                            padding-right: 14px;
+                            spacing: 12px;
+                            Text {
+                                text: b.time;
+                                width: 82px;
+                                font-size: 12px;
+                                color: b.meeting ? Theme.text-2 : b.fg2;
+                                vertical-alignment: center;
+                            }
+                            Text {
+                                text: b.title;
+                                font-size: 14px;
+                                font-weight: b.meeting ? 500 : 600;
+                                overflow: elide;
+                                vertical-alignment: center;
+                                horizontal-stretch: 1;
+                            }
+                            Text {
+                                text: b.count;
+                                font-size: 11px;
+                                color: b.meeting ? Theme.text-2 : b.fg2;
+                                vertical-alignment: center;
+                            }
+                        }
+                      }
+                    }
+                }
+                if root.show-tasks && root.view.day-tasks.length > 0: VerticalLayout {
+                    padding-top: 6px;
+                    padding-left: 24px;
+                    padding-right: 24px;
+                    for u in root.view.day-tasks: UpcomingItem {
+                        item: u;
+                        clicked => { root.edit-task(u.id); }
+                    }
+                }
+                if root.show-tasks && root.view.upcoming.length > 0: VerticalLayout {
+                    padding-top: 16px;
+                    padding-left: 24px;
+                    padding-right: 24px;
+                    SectionLabel { text: root.view.upcoming-label; }
+                    VerticalLayout {
+                        padding-top: 2px;
+                        for u in root.view.upcoming: UpcomingItem {
+                            item: u;
+                            clicked => { root.edit-task(u.id); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

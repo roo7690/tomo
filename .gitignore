@@ -1,0 +1,7 @@
+/target
+# Source videos of the mascot clips (large); the .webp clips are committed.
+assets/mascots/*.mp4
+# Local OAuth settings and signing keys, never committed.
+oauth.env
+*.jks
+*.keystore

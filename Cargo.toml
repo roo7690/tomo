@@ -1,0 +1,14 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/roo7690/tomo"
+
+[profile.release]
+# Ship without debug info (the desktop binary; Gradle strips the Android
+# library itself). Most of what remains is the mascot clips (assets/mascots).
+strip = "debuginfo"

@@ -1,0 +1,1 @@
+First release: timer driven by your calendar, Google and CalDAV sync, home-screen widget and phase-end alarm.

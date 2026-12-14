@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accounts</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1A1A1A}a:hover{color:#000}
+button{font-family:inherit}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FFFFFF; font-family: Inter, system-ui, sans-serif; color: #1A1A1A; display: flex; flex-direction: column">
+  <div style="display: flex; justify-content: space-between; align-items: center; padding: 24px 20px 0 24px">
+    <div style="display: flex; align-items: center; gap: 4px; margin-left: -12px">
+      <a href="Settings.dc.html" aria-label="Back to settings" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></a>
+      <h1 style="margin: 0; font-size: 28px; font-weight: 600; letter-spacing: -0.5px">Accounts</h1>
+    </div>
+    <button style="height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid #E4E3DE; background: #FFFFFF; font-size: 13px; color: #1A1A1A">Add account</button>
+  </div>
+
+  <div style="margin: 16px 20px 0; background: #F7F6F2; border-radius: 24px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 40px; height: 40px; border-radius: 12px; background: #1A1A1A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 600; flex-shrink: 0">N</div>
+      <div style="flex-grow: 1; min-width: 0">
+        <div style="font-size: 15px; font-weight: 600">Nextcloud <span style="font-size: 11px; font-weight: 500; color: #6B6B66">· CalDAV</span></div>
+        <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #2F6B4C"><span style="width: 7px; height: 7px; border-radius: 999px; background: #3FA46A"></span>Synced 2 min ago · events + tasks</div>
+      </div>
+      <button aria-label="Sync Nextcloud now" style="width: 44px; height: 44px; border-radius: 999px; border: none; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg>
+      </button>
+    </div>
+    <div style="height: 1px; background: #E9E8E2"></div>
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="width: 40px; height: 40px; border-radius: 12px; background: #FFFFFF; border: 1px solid #E4E3DE; box-sizing: border-box; color: #1A1A1A; display: flex; align-items: center; justify-content: center; font-weight: 600; flex-shrink: 0">G</div>
+      <div style="flex-grow: 1; min-width: 0">
+        <div style="font-size: 15px; font-weight: 600">Google <span style="font-size: 11px; font-weight: 500; color: #6B6B66">· Calendar + Tasks API</span></div>
+        <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #2F6B4C"><span style="width: 7px; height: 7px; border-radius: 999px; background: #3FA46A"></span>Synced 1 min ago · OAuth</div>
+      </div>
+      <button aria-label="Sync Google now" style="width: 44px; height: 44px; border-radius: 999px; border: none; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div style="padding: 20px 24px 4px; font-size: 12px; font-weight: 600; letter-spacing: 1.5px; color: #6B6B66">COLLECTIONS</div>
+  <div style="display: flex; flex-direction: column; padding: 0 20px 0 24px">
+    <div style="display: flex; align-items: center; gap: 12px; height: 46px; border-bottom: 1px solid #F0EFEA">
+      <span style="width: 10px; height: 10px; border-radius: 999px; background: #FFC83D"></span>
+      <span style="flex-grow: 1; font-size: 15px">Work</span>
+      <span style="font-size: 11px; color: #6B6B66; background: #F7F6F2; border-radius: 999px; padding: 2px 8px">Events · N</span>
+      <button aria-label="Work enabled" aria-pressed="true" style="width: 44px; height: 26px; border-radius: 999px; border: none; background: #1A1A1A; position: relative; padding: 0"><span style="position: absolute; top: 3px; left: 21px; width: 20px; height: 20px; border-radius: 999px; background: #FFFFFF"></span></button>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; height: 46px; border-bottom: 1px solid #F0EFEA">
+      <span style="width: 10px; height: 10px; border-radius: 999px; background: #7BC8A4"></span>
+      <span style="flex-grow: 1; font-size: 15px">Focus log</span>
+      <span style="font-size: 11px; color: #6B6B66; background: #F7F6F2; border-radius: 999px; padding: 2px 8px">Events · G · write</span>
+      <button aria-label="Focus log enabled" aria-pressed="true" style="width: 44px; height: 26px; border-radius: 999px; border: none; background: #1A1A1A; position: relative; padding: 0"><span style="position: absolute; top: 3px; left: 21px; width: 20px; height: 20px; border-radius: 999px; background: #FFFFFF"></span></button>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; height: 46px; border-bottom: 1px solid #F0EFEA">
+      <span style="width: 10px; height: 10px; border-radius: 999px; background: #FFC83D"></span>
+      <span style="flex-grow: 1; font-size: 15px">Work tasks</span>
+      <span style="font-size: 11px; color: #6B6B66; background: #F7F6F2; border-radius: 999px; padding: 2px 8px">Tasks · N</span>
+      <button aria-label="Work tasks enabled" aria-pressed="true" style="width: 44px; height: 26px; border-radius: 999px; border: none; background: #1A1A1A; position: relative; padding: 0"><span style="position: absolute; top: 3px; left: 21px; width: 20px; height: 20px; border-radius: 999px; background: #FFFFFF"></span></button>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; height: 46px; border-bottom: 1px solid #F0EFEA">
+      <span style="width: 10px; height: 10px; border-radius: 999px; background: #8FA8FF"></span>
+      <span style="flex-grow: 1; font-size: 15px">My Tasks</span>
+      <span style="font-size: 11px; color: #6B6B66; background: #F7F6F2; border-radius: 999px; padding: 2px 8px">Tasks · G</span>
+      <button aria-label="My Tasks enabled" aria-pressed="true" style="width: 44px; height: 26px; border-radius: 999px; border: none; background: #1A1A1A; position: relative; padding: 0"><span style="position: absolute; top: 3px; left: 21px; width: 20px; height: 20px; border-radius: 999px; background: #FFFFFF"></span></button>
+    </div>
+  </div>
+
+  <div style="padding: 20px 24px 4px; font-size: 12px; font-weight: 600; letter-spacing: 1.5px; color: #6B6B66">WRITE-BACK</div>
+  <div style="display: flex; flex-direction: column; padding: 0 20px 0 24px">
+    <div style="display: flex; align-items: center; gap: 12px; min-height: 50px; border-bottom: 1px solid #F0EFEA">
+      <div style="flex-grow: 1"><div style="font-size: 15px">Count pomodoros on tasks</div><div style="font-size: 11px; color: #6B6B66">CalDAV: X-TOMO-* · Google Tasks: notes line</div></div>
+      <button aria-label="Count pomodoros on tasks" aria-pressed="true" style="width: 44px; height: 26px; border-radius: 999px; border: none; background: #1A1A1A; position: relative; padding: 0; flex-shrink: 0"><span style="position: absolute; top: 3px; left: 21px; width: 20px; height: 20px; border-radius: 999px; background: #FFFFFF"></span></button>
+    </div>
+    <div style="display: flex; align-items: center; gap: 12px; min-height: 50px; border-bottom: 1px solid #F0EFEA">
+      <div style="flex-grow: 1"><div style="font-size: 15px">Log sessions as events</div><div style="font-size: 11px; color: #6B6B66">To “Focus log”, marked free</div></div>
+      <button aria-label="Log sessions as events" aria-pressed="true" style="width: 44px; height: 26px; border-radius: 999px; border: none; background: #1A1A1A; position: relative; padding: 0; flex-shrink: 0"><span style="position: absolute; top: 3px; left: 21px; width: 20px; height: 20px; border-radius: 999px; background: #FFFFFF"></span></button>
+    </div>
+  </div>
+
+  <div style="margin: 16px 20px 0; background: #FFF6DC; border-radius: 16px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B5A1E" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+    <div style="font-size: 12px; color: #4F4418; line-height: 17px">1 conflict merged: server kept the title, pomodoro count combined from both devices.</div>
+  </div>
+
+  <div style="flex-grow: 1"></div>
+
+  <nav style="display: flex; justify-content: space-around; border-top: 1px solid #EFEEE9; padding: 10px 8px 26px">
+    <a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: #8A8A85; text-decoration: none; min-width: 72px; padding-top: 4px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A8A85" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>Timer</a>
+    <a href="Tasks.dc.html" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: #8A8A85; text-decoration: none; min-width: 72px; padding-top: 4px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8A8A85" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14l1.5 1.5 2.5-2.5M14 14.5h3"/></svg>Agenda</a>
+    <a href="Settings.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; color: #1A1A1A; text-decoration: none; min-width: 72px; padding-top: 4px">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1A1A1A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>Settings</a>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

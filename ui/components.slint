@@ -1,0 +1,532 @@
+// Shared components. Icons are the design's SVG paths on a 24×24 viewbox
+// (circles and rounded rectangles converted to path arcs).
+
+import { Theme } from "theme.slint";
+
+export component Icon inherits Path {
+    in property <string> d;
+    in property <color> tint: Theme.ink;
+    in property <length> size: 22px;
+    in property <float> weight: 1.8;
+    in property <bool> filled: false;
+    width: root.size;
+    height: root.size;
+    viewbox-x: 0;
+    viewbox-y: 0;
+    viewbox-width: 24;
+    viewbox-height: 24;
+    commands: root.d;
+    fill: root.filled ? root.tint : transparent;
+    stroke: root.filled ? transparent : root.tint;
+    stroke-width: root.filled ? 0px : root.size / 24 * root.weight;
+    stroke-line-cap: round;
+}
+
+export global Icons {
+    out property <string> sliders: "M4 7h10M18 7h2M4 17h4M12 17h8M14 7a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M8 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0";
+    out property <string> calendar: "M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-10a3 3 0 0 1 3 -3ZM3 10h18M8 3v4M16 3v4";
+    out property <string> reset: "M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4";
+    out property <string> play: "M8 5.5v13a1 1 0 0 0 1.5.9l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5Z";
+    out property <string> skip: "M5 5l9 7-9 7V5ZM19 5v14";
+    out property <string> tab-timer: "M4 13a8 8 0 1 0 16 0a8 8 0 1 0 -16 0M12 9v4l2.5 2M9 2h6";
+    out property <string> tab-agenda: "M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-10a3 3 0 0 1 3 -3ZM3 10h18M8 3v4M16 3v4M7.5 14l1.5 1.5 2.5-2.5M14 14.5h3";
+    out property <string> tab-settings: "M9 12a3 3 0 1 0 6 0a3 3 0 1 0 -6 0M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z";
+    out property <string> plus: "M12 5v14M5 12h14";
+    out property <string> check: "M5 12l5 5 9-10";
+    out property <string> chevron-left: "M15 6l-6 6 6 6";
+    out property <string> chevron-right: "M9 6l6 6-6 6";
+    out property <string> chevron-down: "M6 9l6 6 6-6";
+    out property <string> chevron-up: "M6 15l6-6 6 6";
+    out property <string> minus: "M5 12h14";
+    out property <string> coffee: "M5 9h11v4a5 5 0 0 1 -5 5h-1a5 5 0 0 1 -5 -5V9ZM16 10.5h1.5a2.5 2.5 0 0 1 0 5H15.5M8 3.5v2.5M11 3.5v2.5M14 3.5v2.5M4 21h13";
+    out property <string> filter: "M4 6h16M7 12h10M10 18h4";
+    out property <string> copy: "M11 9h8a2 2 0 0 1 2 2v8a2 2 0 0 1 -2 2h-8a2 2 0 0 1 -2 -2v-8a2 2 0 0 1 2 -2ZM5 15V5a2 2 0 0 1 2-2h10";
+    out property <string> sync: "M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4";
+    out property <string> info: "M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 7v6M12 16.5v.5";
+    out property <string> more: "M4 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0M10.5 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0M17 12a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0";
+    out property <string> close: "M6 6l12 12M18 6l-12 12";
+    out property <string> pencil: "M4 20h4l10.5-10.5a2.1 2.1 0 0 0 -3 -3L5 17v3ZM13.5 7.5l3 3";
+}
+
+// A Pill-shaped dot.
+export component Dot inherits Rectangle {
+    in property <length> size: 8px;
+    in property <color> tint: Theme.ink;
+    width: root.size;
+    height: root.size;
+    border-radius: root.size / 2;
+    background: root.tint;
+}
+
+export component SectionLabel inherits Text {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    color: Theme.text-2;
+}
+
+export component IconButton inherits Rectangle {
+    in property <string> icon;
+    in property <color> tint: Theme.ink;
+    in property <length> icon-size: 22px;
+    in property <float> weight: 1.8;
+    in property <bool> filled: false;
+    in property <string> label;
+    callback clicked;
+    width: 44px;
+    height: 44px;
+    border-radius: self.height / 2;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    Icon {
+        d: root.icon;
+        tint: root.tint;
+        size: root.icon-size;
+        weight: root.weight;
+        filled: root.filled;
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// Round outlined button (reset / skip).
+export component RoundButton inherits Rectangle {
+    in property <string> icon;
+    in property <string> label;
+    in property <length> diameter: 48px;
+    callback clicked;
+    width: root.diameter;
+    height: root.diameter;
+    border-radius: root.diameter / 2;
+    border-width: 1.5px;
+    border-color: Theme.border;
+    background: touch.pressed ? Theme.surface : Theme.bg;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    Icon { d: root.icon; size: 20px; }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// Outlined text pill ("Skip break", "+5 min", "Add account").
+export component PillButton inherits Rectangle {
+    in property <string> text;
+    in property <length> pill-height: 48px;
+    in property <length> font-size: 14px;
+    in property <bool> primary: false;
+    in property <bool> enabled: true;
+    callback clicked;
+    height: root.pill-height;
+    min-width: label.preferred-width + 40px;
+    border-radius: root.pill-height / 2;
+    border-width: root.primary ? 0px : 1.5px;
+    border-color: Theme.border;
+    background: root.primary ? (touch.pressed ? #333333 : Theme.ink) : (touch.pressed ? Theme.surface : Theme.bg);
+    opacity: root.enabled ? 1 : 0.4;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+    label := Text {
+        text: root.text;
+        font-size: root.font-size;
+        font-weight: root.primary ? 600 : 500;
+        color: root.primary ? #FFFFFF : Theme.ink;
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component Toggle inherits Rectangle {
+    in-out property <bool> on;
+    in property <string> label;
+    callback toggled(bool);
+    width: 44px;
+    height: 26px;
+    border-radius: 13px;
+    background: root.on ? Theme.ink : #C9C8C2;
+    accessible-role: switch;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.on;
+    accessible-action-default => { root.on = !root.on; root.toggled(root.on); }
+    animate background { duration: 120ms; }
+    Rectangle {
+        x: root.on ? 21px : 3px;
+        y: 3px;
+        width: 20px;
+        height: 20px;
+        border-radius: 10px;
+        background: #FFFFFF;
+        animate x { duration: 120ms; easing: ease-out; }
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => {
+            root.on = !root.on;
+            root.toggled(root.on);
+        }
+    }
+}
+
+// Two-option segmented control (Day / Overview).
+export component Segmented inherits Rectangle {
+    in property <string> left;
+    in property <string> right;
+    in-out property <int> selected;
+    callback changed(int);
+    height: 44px;
+    border-radius: 22px;
+    background: Theme.track;
+    HorizontalLayout {
+        padding: 4px;
+        for label[i] in [root.left, root.right]: Rectangle {
+            border-radius: 18px;
+            background: root.selected == i ? Theme.bg : transparent;
+            drop-shadow-blur: root.selected == i ? 3px : 0px;
+            drop-shadow-offset-y: 1px;
+            drop-shadow-color: #00000014;
+            accessible-role: tab;
+            accessible-label: label;
+            accessible-item-selected: root.selected == i;
+            Text {
+                text: label;
+                font-size: 13px;
+                font-weight: root.selected == i ? 600 : 400;
+                color: root.selected == i ? Theme.ink : Theme.segment-off;
+            }
+            TouchArea {
+                mouse-cursor: pointer;
+                clicked => {
+                    root.selected = i;
+                    root.changed(i);
+                }
+            }
+        }
+    }
+}
+
+// Bottom bar: Timer · Agenda · Settings (AGENTS.md §4).
+export component NavBar inherits Rectangle {
+    in-out property <int> current;
+    callback select(int);
+    height: 77px;
+    Rectangle {
+        y: 0;
+        height: 1px;
+        background: Theme.nav-line;
+    }
+    HorizontalLayout {
+        padding-top: 10px;
+        padding-bottom: 26px;
+        padding-left: 8px;
+        padding-right: 8px;
+        alignment: space-around;
+        for item[i] in [
+            { label: "Timer", icon: Icons.tab-timer },
+            { label: "Agenda", icon: Icons.tab-agenda },
+            { label: "Settings", icon: Icons.tab-settings },
+        ]: Rectangle {
+            min-width: 72px;
+            accessible-role: tab;
+            accessible-label: item.label;
+            accessible-item-selected: root.current == i;
+            VerticalLayout {
+                padding-top: 4px;
+                spacing: 4px;
+                alignment: start;
+                HorizontalLayout {
+                    alignment: center;
+                    Icon {
+                        d: item.icon;
+                        tint: root.current == i ? Theme.ink : Theme.text-3;
+                    }
+                }
+                Text {
+                    text: item.label;
+                    horizontal-alignment: center;
+                    font-size: 11px;
+                    font-weight: root.current == i ? 600 : 400;
+                    color: root.current == i ? Theme.ink : Theme.text-3;
+                }
+            }
+            TouchArea {
+                mouse-cursor: pointer;
+                clicked => {
+                    root.current = i;
+                    root.select(i);
+                }
+            }
+        }
+    }
+}
+
+// Status chip ("Synced · Nextcloud", "Logged to Focus log").
+export component Chip inherits Rectangle {
+    in property <string> text;
+    in property <color> dot: Theme.ok;
+    in property <color> fg: Theme.text-2;
+    in property <color> bgc: Theme.surface;
+    in property <bool> check: false;
+    height: 30px;
+    border-radius: 15px;
+    background: root.bgc;
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 8px;
+        alignment: start;
+        if !root.check: VerticalLayout {
+            alignment: center;
+            Dot { size: 7px; tint: root.dot; }
+        }
+        if root.check: VerticalLayout {
+            alignment: center;
+            Icon { d: Icons.check; size: 13px; weight: 2.4; tint: root.fg; }
+        }
+        Text {
+            text: root.text;
+            font-size: 12px;
+            color: root.fg;
+            vertical-alignment: center;
+            // Long account names shrink the chip instead of widening the screen.
+            overflow: elide;
+            min-width: 40px;
+        }
+    }
+}
+
+// Fixed-width digits so the countdown does not jitter (tabular figures).
+export component Digits inherits HorizontalLayout {
+    in property <[string]> chars;
+    in property <length> size: 104px;
+    in property <color> fg: Theme.ink;
+    alignment: center;
+    spacing: 0px;
+    for ch in root.chars: Text {
+        text: ch;
+        width: ch == ":" ? root.size * 0.30 : root.size * 0.60;
+        horizontal-alignment: center;
+        font-size: root.size;
+        font-weight: 200;
+        color: root.fg;
+    }
+}
+
+// One-line text field.
+export component Field inherits Rectangle {
+    in property <string> placeholder;
+    in property <bool> password: false;
+    in-out property <string> text;
+    height: 48px;
+    border-radius: 14px;
+    background: Theme.surface;
+    border-width: input.has-focus ? 1.5px : 0px;
+    border-color: Theme.ink;
+    accessible-role: text-input;
+    accessible-label: root.placeholder;
+    Text {
+        x: 14px;
+        text: root.placeholder;
+        color: Theme.text-2;
+        font-size: 15px;
+        visible: root.text == "";
+    }
+    input := TextInput {
+        accessible-role: none;
+        x: 14px;
+        width: parent.width - 28px;
+        text <=> root.text;
+        font-size: 15px;
+        color: Theme.ink;
+        vertical-alignment: center;
+        input-type: root.password ? InputType.password : InputType.text;
+        single-line: true;
+    }
+}
+
+export component WindowButton inherits Rectangle {
+    in property <string> icon;
+    in property <string> label;
+    in property <bool> danger: false;
+    callback clicked;
+    width: 46px;
+    height: 36px;
+    background: touch.has-hover ? (root.danger ? #C8372D : Theme.track) : transparent;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    Icon {
+        d: root.icon;
+        size: 16px;
+        weight: 1.6;
+        tint: touch.has-hover && root.danger ? #FFFFFF : Theme.ink;
+    }
+    touch := TouchArea {
+        clicked => { root.clicked(); }
+    }
+}
+
+// Tomo's own title bar for the borderless desktop window.
+export component TitleBar inherits Rectangle {
+    in property <string> status;
+    in property <bool> maximized;
+    // Pointer position in window coordinates, so the app can release
+    // Slint's pointer grab once the compositor owns the drag.
+    callback start-drag(length, length);
+    callback toggle-maximize();
+    callback minimize();
+    callback close();
+    // Swap to the small always-on-top window.
+    callback open-mini();
+    height: 36px;
+    background: Theme.bg;
+    // The native move starts only once the pointer moves while pressed, so
+    // a double-click still reaches `double-clicked`.
+    drag := TouchArea {
+        moved => {
+            if self.pressed && self.enabled
+                && (abs(self.mouse-x - self.pressed-x) > 3px || abs(self.mouse-y - self.pressed-y) > 3px) {
+                root.start-drag(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
+        double-clicked => { root.toggle-maximize(); }
+    }
+    HorizontalLayout {
+        padding-left: 16px;
+        spacing: 8px;
+        VerticalLayout {
+            alignment: center;
+            Image {
+                source: @image-url("../assets/icon/tomo-64.png");
+                width: 18px;
+                height: 18px;
+                accessible-role: none;
+            }
+        }
+        Text {
+            text: "Tomo";
+            font-size: 13px;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+        Text {
+            text: root.status;
+            font-size: 12px;
+            color: Theme.text-2;
+            vertical-alignment: center;
+            overflow: elide;
+            horizontal-stretch: 1;
+        }
+        WindowButton {
+            // Picture-in-picture.
+            icon: "M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10a2 2 0 0 1 2 -2ZM12 12h6v4h-6Z";
+            label: "Mini timer";
+            clicked => { root.open-mini(); }
+        }
+        WindowButton {
+            icon: "M6 12h12";
+            label: "Minimize";
+            clicked => { root.minimize(); }
+        }
+        WindowButton {
+            icon: root.maximized
+                ? "M8 8h10v10h-10ZM6 16v-10h10"
+                : "M6 6h12v12h-12Z";
+            label: root.maximized ? "Restore" : "Maximize";
+            clicked => { root.toggle-maximize(); }
+        }
+        WindowButton {
+            icon: Icons.close;
+            label: "Close";
+            danger: true;
+            clicked => { root.close(); }
+        }
+    }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.line;
+    }
+}
+
+// Invisible edge strips that start a native resize of a borderless window.
+// Directions: 0 n, 1 e, 2 s, 3 w, 4 ne, 5 se, 6 sw, 7 nw.
+export component ResizeEdges inherits Rectangle {
+    callback start-resize(int, length, length);
+    property <length> t: 5px;
+    for e in [
+        { d: 0, x: root.t, y: 0px, w: root.width - 2 * root.t, h: root.t, c: MouseCursor.n-resize },
+        { d: 1, x: root.width - root.t, y: root.t, w: root.t, h: root.height - 2 * root.t, c: MouseCursor.e-resize },
+        { d: 2, x: root.t, y: root.height - root.t, w: root.width - 2 * root.t, h: root.t, c: MouseCursor.s-resize },
+        { d: 3, x: 0px, y: root.t, w: root.t, h: root.height - 2 * root.t, c: MouseCursor.w-resize },
+        { d: 4, x: root.width - root.t, y: 0px, w: root.t, h: root.t, c: MouseCursor.ne-resize },
+        { d: 5, x: root.width - root.t, y: root.height - root.t, w: root.t, h: root.t, c: MouseCursor.se-resize },
+        { d: 6, x: 0px, y: root.height - root.t, w: root.t, h: root.t, c: MouseCursor.sw-resize },
+        { d: 7, x: 0px, y: 0px, w: root.t, h: root.t, c: MouseCursor.nw-resize },
+    ]: TouchArea {
+        x: e.x;
+        y: e.y;
+        width: e.w;
+        height: e.h;
+        mouse-cursor: e.c;
+        pointer-event(ev) => {
+            if ev.kind == PointerEventKind.down && ev.button == PointerEventButton.left {
+                root.start-resize(e.d, self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+            }
+        }
+    }
+}
+
+// Vertical scroll container with a slim scrollbar. The wheel, touch and
+// trackpad scroll through Flickable; the thumb can also be dragged.
+export component Scroller inherits Rectangle {
+    clip: true;
+    flick := Flickable {
+        width: 100%;
+        height: 100%;
+        @children
+    }
+    property <length> range: max(0px, flick.content-height - root.height);
+    property <length> thumb-h: range > 0px ? max(36px, root.height * root.height / flick.content-height) : 0px;
+    property <length> track: root.height - self.thumb-h - 8px;
+    if root.range > 1px: Rectangle {
+        property <bool> active: bar-touch.has-hover || bar-touch.pressed;
+        x: root.width - 10px;
+        y: 4px + (-flick.content-y / root.range) * root.track;
+        width: 10px;
+        height: root.thumb-h;
+        Rectangle {
+            x: parent.width - self.width - 3px;
+            width: parent.active ? 6px : 4px;
+            border-radius: self.width / 2;
+            background: Theme.text-3;
+            opacity: parent.active ? 0.9 : 0.45;
+        }
+        bar-touch := TouchArea {
+            property <length> grab-y;
+            property <length> grab-offset;
+            pointer-event(e) => {
+                if e.kind == PointerEventKind.down {
+                    self.grab-y = self.absolute-position.y + self.mouse-y;
+                    self.grab-offset = flick.content-y;
+                }
+            }
+            moved => {
+                if self.pressed && root.track > 0px {
+                    flick.content-y = clamp(
+                        self.grab-offset - (self.absolute-position.y + self.mouse-y - self.grab-y) * root.range / root.track,
+                        -root.range, 0px);
+                }
+            }
+        }
+    }
+}

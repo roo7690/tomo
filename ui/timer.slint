@@ -1,0 +1,382 @@
+// Timer · Focus (Main.dc.html) and Long break (Break.dc.html).
+
+import { Theme } from "theme.slint";
+import { Icon, Icons, Dot, IconButton, RoundButton, PillButton, Chip, Digits, Scroller } from "components.slint";
+
+export struct TimerView {
+    sync-label: string,
+    sync-ok: bool,
+    sync-error: bool,
+    has-task: bool,
+    task-title: string,
+    task-accent: color,
+    context: string,
+    // The context line names the current block (tap to edit it).
+    in-block: bool,
+    phase-label: string,
+    time: string,
+    // `time` split into characters for fixed-width rendering
+    time-chars: [string],
+    // 0 done, 1 current, 2 todo
+    dots: [int],
+    running: bool,
+    held: bool,
+    // Meetings happening now; shown even while a pomodoro runs through them.
+    meeting-note: string,
+    mascot-alt: string,
+    long-break: bool,
+    cycle-title: string,
+    cycle-summary: string,
+    logged: bool,
+    offer: bool,
+    offer-text: string,
+}
+
+component PlayButton inherits Rectangle {
+    in property <bool> running;
+    callback clicked;
+    width: 76px;
+    height: 76px;
+    border-radius: 38px;
+    background: touch.pressed ? #333333 : Theme.ink;
+    accessible-role: button;
+    accessible-label: root.running ? "Pause" : "Start";
+    accessible-action-default => { root.clicked(); }
+    if root.running: HorizontalLayout {
+        alignment: center;
+        spacing: 4.33px;
+        padding-top: 25px;
+        padding-bottom: 25px;
+        Rectangle { width: 4.33px; border-radius: 1.3px; background: #FFFFFF; }
+        Rectangle { width: 4.33px; border-radius: 1.3px; background: #FFFFFF; }
+    }
+    if !root.running: Icon {
+        d: Icons.play;
+        filled: true;
+        tint: #FFFFFF;
+        size: 26px;
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component TimerScreen inherits Rectangle {
+    in property <TimerView> view;
+    in property <image> mascot;
+    callback toggle();
+    callback reset();
+    callback skip();
+    callback extend();
+    callback open-settings();
+    callback accept-offer();
+    callback dismiss-offer();
+    // Change the task or the block while working on it.
+    callback edit-task();
+    callback edit-block();
+    background: Theme.bg;
+    // The mascot gives up height first on short windows (300×200 at full
+    // size, 180×120 at the smallest), then the screen scrolls.
+    property <length> mascot-h: clamp(root.height - 470px, 120px, 200px);
+
+    Scroller {
+      width: 100%;
+      height: 100%;
+      VerticalLayout {
+        alignment: start;
+        padding-bottom: root.view.offer ? 96px : 16px;
+        // Header: sync chip and settings.
+        HorizontalLayout {
+            padding-top: 20px;
+            padding-left: 24px;
+            padding-right: 20px;
+            alignment: space-between;
+            spacing: 8px;
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                if !root.view.long-break: Chip {
+                    max-width: self.preferred-width;
+                    text: root.view.sync-label;
+                    dot: root.view.sync-error ? Theme.warn : (root.view.sync-ok ? Theme.ok : Theme.todo-ring);
+                }
+                if root.view.long-break && root.view.logged: Chip {
+                    text: "Logged to Focus log";
+                    check: true;
+                    fg: Theme.ok-text;
+                    bgc: Theme.ok-bg;
+                }
+            }
+            IconButton {
+                icon: Icons.sliders;
+                label: "Settings";
+                clicked => { root.open-settings(); }
+            }
+        }
+
+        // Task and block context, or the cycle summary on a long break.
+        if !root.view.long-break: VerticalLayout {
+            padding-top: 28px;
+            spacing: 8px;
+            Rectangle {
+              height: task-row.preferred-height;
+              task-row := HorizontalLayout {
+                alignment: center;
+                spacing: 8px;
+                accessible-role: button;
+                accessible-label: root.view.has-task ? "Edit task " + root.view.task-title : "No task selected";
+                accessible-action-default => { if root.view.has-task { root.edit-task(); } }
+                if root.view.has-task: VerticalLayout {
+                    alignment: center;
+                    Dot { size: 8px; tint: root.view.task-accent; }
+                }
+                Text {
+                    text: root.view.has-task ? root.view.task-title : "No task selected";
+                    font-size: 14px;
+                    font-weight: 500;
+                    color: root.view.has-task ? Theme.ink : Theme.text-2;
+                    overflow: elide;
+                    max-width: 300px;
+                }
+                if root.view.has-task: VerticalLayout {
+                    alignment: center;
+                    Icon { d: Icons.pencil; size: 13px; tint: Theme.text-2; }
+                }
+              }
+              if root.view.has-task: TouchArea {
+                x: (parent.width - task-row.preferred-width) / 2;
+                width: task-row.preferred-width;
+                mouse-cursor: pointer;
+                clicked => { root.edit-task(); }
+              }
+            }
+            Rectangle {
+              height: block-row.preferred-height;
+              block-row := HorizontalLayout {
+                alignment: center;
+                spacing: 6px;
+                accessible-role: button;
+                accessible-label: root.view.in-block ? "Edit block, " + root.view.context : root.view.context;
+                accessible-action-default => { if root.view.in-block { root.edit-block(); } }
+                Icon { d: Icons.calendar; size: 14px; tint: Theme.text-2; }
+                Text {
+                    text: root.view.context;
+                    font-size: 12px;
+                    color: Theme.text-2;
+                }
+                if root.view.in-block: VerticalLayout {
+                    alignment: center;
+                    Icon { d: Icons.pencil; size: 12px; tint: Theme.text-2; }
+                }
+              }
+              if root.view.in-block: TouchArea {
+                x: (parent.width - block-row.preferred-width) / 2;
+                width: block-row.preferred-width;
+                mouse-cursor: pointer;
+                clicked => { root.edit-block(); }
+              }
+            }
+        }
+        if root.view.long-break: VerticalLayout {
+            padding-top: 28px;
+            padding-left: 32px;
+            padding-right: 32px;
+            spacing: 8px;
+            Text {
+                text: root.view.cycle-title;
+                horizontal-alignment: center;
+                font-size: 18px;
+                font-weight: 600;
+            }
+            Text {
+                text: root.view.cycle-summary;
+                horizontal-alignment: center;
+                wrap: word-wrap;
+                font-size: 13px;
+                color: Theme.text-2;
+            }
+        }
+
+        // Phase, digits, cycle dots.
+        VerticalLayout {
+            padding-top: root.view.long-break ? 26px : 30px;
+            Text {
+                text: root.view.phase-label;
+                horizontal-alignment: center;
+                font-size: 12px;
+                letter-spacing: 3px;
+                font-weight: 600;
+                color: root.view.long-break ? Theme.ok-text : Theme.text-2;
+            }
+            Digits {
+                chars: root.view.time-chars;
+                accessible-role: text;
+                accessible-label: root.view.time;
+                height: 109px;
+            }
+            HorizontalLayout {
+                padding-top: 10px;
+                alignment: center;
+                spacing: 10px;
+                accessible-role: text;
+                accessible-label: "Cycle progress";
+                for d in root.view.dots: Rectangle {
+                    width: 12px;
+                    height: 12px;
+                    border-radius: 6px;
+                    background: d == 0 ? Theme.ink : (d == 1 ? root.view.task-accent : transparent);
+                    border-width: root.view.long-break ? 0px : 1.5px;
+                    border-color: d == 2 ? Theme.todo-ring : Theme.ink;
+                }
+            }
+        }
+
+        HorizontalLayout {
+            padding-top: root.view.long-break ? 18px : 24px;
+            alignment: center;
+            Image {
+                source: root.mascot;
+                width: root.mascot-h * 1.5;
+                height: root.mascot-h;
+                image-fit: contain;
+                accessible-role: image;
+                accessible-label: root.view.mascot-alt;
+            }
+        }
+
+        // Controls.
+        if !root.view.long-break: HorizontalLayout {
+            padding-top: 22px;
+            alignment: center;
+            spacing: 36px;
+            VerticalLayout {
+                alignment: center;
+                RoundButton {
+                    icon: Icons.reset;
+                    label: "Reset";
+                    clicked => { root.reset(); }
+                }
+            }
+            PlayButton {
+                // Held by a meeting: show play, so the user can focus anyway.
+                running: root.view.running;
+                clicked => { root.toggle(); }
+            }
+            VerticalLayout {
+                alignment: center;
+                RoundButton {
+                    icon: Icons.skip;
+                    label: "Skip phase";
+                    clicked => { root.skip(); }
+                }
+            }
+        }
+        if root.view.long-break: HorizontalLayout {
+            padding-top: 22px;
+            alignment: center;
+            spacing: 16px;
+            VerticalLayout {
+                alignment: center;
+                PillButton {
+                    text: "Skip break";
+                    clicked => { root.skip(); }
+                }
+            }
+            PlayButton {
+                running: root.view.running;
+                clicked => { root.toggle(); }
+            }
+            VerticalLayout {
+                alignment: center;
+                PillButton {
+                    text: "+5 min";
+                    clicked => { root.extend(); }
+                }
+            }
+        }
+
+        if root.view.meeting-note != "": HorizontalLayout {
+            padding-top: 14px;
+            padding-left: 24px;
+            padding-right: 24px;
+            alignment: center;
+            Rectangle {
+                height: meeting-row.preferred-height;
+                border-radius: 16px;
+                background: Theme.surface;
+                accessible-role: text;
+                accessible-label: root.view.meeting-note;
+                meeting-row := HorizontalLayout {
+                    padding: 10px;
+                    padding-left: 14px;
+                    padding-right: 16px;
+                    spacing: 8px;
+                    VerticalLayout {
+                        alignment: center;
+                        Icon { d: Icons.calendar; size: 14px; tint: Theme.ink; }
+                    }
+                    Text {
+                        text: root.view.meeting-note;
+                        font-size: 12px;
+                        color: Theme.ink;
+                        wrap: word-wrap;
+                        vertical-alignment: center;
+                        horizontal-stretch: 1;
+                    }
+                }
+            }
+        }
+      }
+    }
+
+    // Block started: offer to start on its first unfinished task (§7).
+    if root.view.offer: Rectangle {
+        x: 20px;
+        y: parent.height - 16px - self.height;
+        width: parent.width - 40px;
+        height: offer-layout.preferred-height;
+        border-radius: 22px;
+        background: Theme.ink;
+        offer-layout := HorizontalLayout {
+            padding: 14px;
+            padding-left: 18px;
+            spacing: 12px;
+            Text {
+                text: root.view.offer-text;
+                color: #FFFFFF;
+                font-size: 13px;
+                wrap: word-wrap;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            VerticalLayout {
+                alignment: center;
+                Rectangle {
+                    width: start-label.preferred-width + 28px;
+                    height: 44px;
+                    border-radius: 22px;
+                    background: Theme.accent;
+                    accessible-role: button;
+                    accessible-label: "Start";
+                    accessible-action-default => { root.accept-offer(); }
+                    start-label := Text { text: "Start"; font-size: 14px; font-weight: 600; color: Theme.ink; }
+                    TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.accept-offer(); }
+                    }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                IconButton {
+                    icon: Icons.close;
+                    tint: #FFFFFF;
+                    icon-size: 18px;
+                    label: "Dismiss";
+                    clicked => { root.dismiss-offer(); }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,51 @@
+// Tray icon (desktop): status and timer controls without opening Tomo.
+// Slint's SystemTrayIcon: StatusNotifierItem on Linux, NSStatusItem on
+// macOS (the title shows next to the icon), notification area on Windows.
+
+export component TomoTray inherits SystemTrayIcon {
+    // `Focus · 18:42 left · Deep work`
+    in property <string> status: "Tomo";
+    // `18:42` while a phase runs or is held, else empty.
+    in property <string> label;
+    in property <bool> running;
+    callback toggle();
+    callback skip();
+    callback open-mini();
+    callback open-main();
+    callback quit();
+    icon: @image-url("../assets/icon/tomo-64.png");
+    tooltip: root.status;
+    title: root.label;
+    // Left click: the mini window.
+    clicked => { root.open-mini(); }
+
+    Menu {
+        MenuItem {
+            title: root.status;
+            enabled: false;
+        }
+        MenuSeparator { }
+        MenuItem {
+            title: root.running ? "Pause" : "Start";
+            activated => { root.toggle(); }
+        }
+        MenuItem {
+            title: "Skip to next phase";
+            activated => { root.skip(); }
+        }
+        MenuSeparator { }
+        MenuItem {
+            title: "Mini timer";
+            activated => { root.open-mini(); }
+        }
+        MenuItem {
+            title: "Open Tomo";
+            activated => { root.open-main(); }
+        }
+        MenuSeparator { }
+        MenuItem {
+            title: "Quit Tomo";
+            activated => { root.quit(); }
+        }
+    }
+}

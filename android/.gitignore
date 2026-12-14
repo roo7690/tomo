@@ -1,0 +1,6 @@
+.gradle/
+build/
+app/build/
+local.properties
+# Built by build.sh from crates/tomo-app.
+app/src/main/jniLibs/

@@ -1,0 +1,48 @@
+// Visual system tokens (AGENTS.md §5).
+
+import "../assets/fonts/Inter-ExtraLight.ttf";
+import "../assets/fonts/Inter-Regular.ttf";
+import "../assets/fonts/Inter-Medium.ttf";
+import "../assets/fonts/Inter-SemiBold.ttf";
+import "../assets/fonts/JetBrainsMono-Regular.ttf";
+
+export global Theme {
+    // Accent of the selected yokai theme (AGENTS.md §5.4), set from Rust.
+    in-out property <color> accent: #FFC83D;
+    // §5.1 colour
+    out property <color> ink: #1A1A1A;
+    out property <color> bg: #FFFFFF;
+    out property <color> surface: #F7F6F2;
+    out property <color> track: #F2F1EC;
+    out property <color> text-2: #6B6B66;
+    out property <color> text-3: #8A8A85;
+    out property <color> line: #F0EFEA;
+    out property <color> nav-line: #EFEEE9;
+    out property <color> border: #E4E3DE;
+    out property <color> todo-ring: #B8B8B2;
+    out property <color> segment-off: #5E5E59;
+    out property <color> meeting-title: #4A4A46;
+    out property <color> body-2: #4A4A46;
+    out property <color> accent-work: #FFC83D;
+    out property <color> ok: #3FA46A;
+    out property <color> ok-text: #2F6B4C;
+    out property <color> ok-bg: #EAF6EF;
+    out property <color> warn: #D9822B;
+    out property <color> notice-bg: #FFF6DC;
+    out property <color> notice-text: #4F4418;
+    out property <color> notice-icon: #6B5A1E;
+    out property <color> now-sub: #C9C8C2;
+    out property <color> outside-month: #C4C4BE;
+
+    // §5.2 type
+    out property <string> ui-font: "Inter";
+    out property <string> mono-font: "JetBrains Mono";
+    out property <length> digits: 104px;
+    out property <length> title: 28px;
+    out property <length> body: 15px;
+    out property <length> meta: 12px;
+
+    // §5.3 shape
+    out property <length> pad: 24px;
+    out property <length> pad-tight: 20px;
+}

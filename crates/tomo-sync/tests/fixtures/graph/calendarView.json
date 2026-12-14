@@ -1,0 +1,3 @@
+{"value":[
+ {"id":"M1","subject":"Thesis · Writing","body":{"contentType":"text","content":"tomo: work=25\r\nNotes"},"start":{"dateTime":"2026-12-13T13:00:00.0000000","timeZone":"UTC"},"end":{"dateTime":"2026-12-13T15:00:00.0000000","timeZone":"UTC"},"isAllDay":false,"isCancelled":false},
+ {"id":"M2","subject":"Cancelled","body":{"content":""},"start":{"dateTime":"2026-12-13T16:00:00.0000000"},"end":{"dateTime":"2026-12-13T17:00:00.0000000"},"isCancelled":true}]}

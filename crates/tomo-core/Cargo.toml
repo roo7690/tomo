@@ -1,0 +1,10 @@
+[package]
+name = "tomo-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+# Date/time arithmetic and time zones for agenda days (no I/O).
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+tomo-format = { path = "../tomo-format" }

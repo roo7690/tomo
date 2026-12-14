@@ -1,0 +1,3 @@
+{"kind":"tasks#tasks","items":[
+ {"id":"T1","etag":"\"t1\"","title":"Write the sync engine","notes":"tomo: est=4 block=\"Deep work\" done=1 done_dev=phone:1\nDraft","due":"2026-12-13T00:00:00.000Z","status":"needsAction"},
+ {"id":"T2","etag":"\"t2\"","title":"Groceries","status":"completed","due":"2026-12-13T00:00:00.000Z"}]}

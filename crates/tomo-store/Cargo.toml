@@ -1,0 +1,12 @@
+[package]
+name = "tomo-store"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+# SQLite (AGENTS.md §3). `bundled` builds SQLite from source so desktop and
+# Android do not depend on a system library.
+rusqlite = { version = "0.44", features = ["bundled"] }
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+tomo-core = { path = "../tomo-core" }

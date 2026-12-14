@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tasks: a ring, as on the Overview grid. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <stroke android:width="1.5dp" android:color="#FFFFFF" />
+    <size android:width="8dp" android:height="8dp" />
+</shape>

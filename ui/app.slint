@@ -1,0 +1,250 @@
+// Tomo main window: Timer · Agenda · Settings (AGENTS.md §4).
+
+import { Theme } from "theme.slint";
+import { NavBar, TitleBar, ResizeEdges } from "components.slint";
+import { TimerScreen, TimerView } from "timer.slint";
+import { DayScreen, OverviewScreen, DayView, OverviewView, AgendaEntry, TaskRow, NowCard, DayCell, OverviewBlock, UpcomingRow } from "agenda.slint";
+import { SettingsScreen, AccountsScreen, TimerDefaultsScreen, CompanionScreen, AddAccountSheet, SettingsView, AccountRow, CollectionRow, AddAccountState, ThemeRow, PresetRow } from "settings.slint";
+import { MiniWindow, MiniView, MiniItem } from "mini.slint";
+import { TomoTray } from "tray.slint";
+import { EditorSheet, EditorState, NewItemSheet, Choice, WeekDay } from "editor.slint";
+
+export { TomoTray, MiniWindow, MiniView, MiniItem, Theme, ThemeRow, TimerView, DayView, OverviewView, AgendaEntry, TaskRow, NowCard, DayCell, OverviewBlock, UpcomingRow, SettingsView, AccountRow, CollectionRow, AddAccountState, PresetRow, EditorState, Choice, WeekDay }
+
+export component MainWindow inherits Window {
+    // Desktop: borderless window with Tomo's own title bar.
+    in property <bool> custom-titlebar: true;
+    in property <bool> is-maximized: false;
+    no-frame: root.custom-titlebar;
+    icon: @image-url("../assets/icon/tomo-256.png");
+    title: root.timer.running ? root.timer.time + " · " + root.timer.phase-label + " — Tomo" : "Tomo";
+    preferred-width: 390px;
+    preferred-height: 844px;
+    min-width: 360px;
+    min-height: 480px;
+    background: Theme.bg;
+    default-font-family: Theme.ui-font;
+    default-font-size: 15px;
+
+    in-out property <int> tab: 0;
+    // 0 day, 1 overview
+    in-out property <int> agenda-view: 0;
+    // 0 main, 1 accounts, 2 timer defaults, 3 companion
+    in-out property <int> settings-page: 0;
+    in-out property <bool> new-item-open: false;
+    // "" adds to today (Day view); "selected" to the day picked in Overview.
+    in-out property <string> new-item-day: "";
+    in-out property <EditorState> editor;
+    // Overview filter: 0 all, 1 blocks, 2 meetings, 3 tasks.
+    in-out property <int> overview-filter;
+    in-out property <string> edit-title;
+    in-out property <string> edit-project;
+    in-out property <AddAccountState> add-account;
+    in-out property <string> caldav-url;
+    in-out property <string> caldav-user;
+    in-out property <string> caldav-password;
+    in-out property <string> expanded-account;
+
+    in property <TimerView> timer;
+    in property <image> mascot;
+    in property <DayView> day;
+    in property <OverviewView> overview;
+    in property <SettingsView> settings;
+    in property <string> toast;
+
+    // Timer
+    callback toggle-timer();
+    callback open-mini();
+    callback reset-timer();
+    callback skip-phase();
+    callback extend-break();
+    callback accept-offer();
+    callback dismiss-offer();
+    // Agenda
+    callback pick-task(string);
+    // In-app planning (no agent needed).
+    callback new-item(int, string);
+    callback edit-block(string);
+    callback edit-task(string);
+    callback edit-current-task();
+    callback edit-current-block();
+    callback editor-step(string, int);
+    callback editor-pick(string, int);
+    callback editor-set(string, int);
+    callback editor-toggle(string, bool);
+    callback editor-save();
+    callback editor-delete();
+    callback editor-close();
+    callback month-step(int);
+    callback select-day(string);
+    // Settings
+    callback copy-instruction();
+    callback open-support();
+    callback set-flag(bool);
+    callback set-count(bool);
+    callback set-log(bool);
+    callback set-collection(string, bool);
+    callback set-timer-defaults(int, int, int, int);
+    callback sync-now(string);
+    callback remove-account(string);
+    callback dismiss-notice();
+    callback add-account-choose(int);
+    callback add-account-preset(string);
+    callback connect-caldav(string, string, string);
+    callback cancel-sign-in();
+    callback tab-changed(int);
+    callback set-theme(string);
+    // Window chrome
+    callback start-drag(length, length);
+    callback start-resize(int, length, length);
+    callback toggle-maximize();
+    callback minimize();
+    callback close-window();
+
+    VerticalLayout {
+        if root.custom-titlebar: TitleBar {
+            status: root.timer.running || root.timer.held ? root.timer.phase-label + " · " + root.timer.time : "";
+            maximized: root.is-maximized;
+            start-drag(x, y) => { root.start-drag(x, y); }
+            toggle-maximize => { root.toggle-maximize(); }
+            minimize => { root.minimize(); }
+            close => { root.close-window(); }
+            open-mini => { root.open-mini(); }
+        }
+        Rectangle {
+            vertical-stretch: 1;
+            clip: true;
+            if root.tab == 0: TimerScreen {
+                view: root.timer;
+                mascot: root.mascot;
+                toggle => { root.toggle-timer(); }
+                reset => { root.reset-timer(); }
+                skip => { root.skip-phase(); }
+                extend => { root.extend-break(); }
+                open-settings => { root.tab = 2; root.settings-page = 0; root.tab-changed(2); }
+                accept-offer => { root.accept-offer(); }
+                dismiss-offer => { root.dismiss-offer(); }
+                edit-task => { root.edit-current-task(); }
+                edit-block => { root.edit-current-block(); }
+            }
+            if root.tab == 1 && root.agenda-view == 0: DayScreen {
+                view: root.day;
+                flag-off-format: root.settings.flag-off-format;
+                switch-view(i) => { root.agenda-view = i; }
+                open-timer => { root.tab = 0; root.tab-changed(0); }
+                pick-task(id) => { root.pick-task(id); }
+                add => { root.new-item-day = ""; root.new-item-open = true; }
+                edit-block(id) => { root.edit-block(id); }
+                edit-task(id) => { root.edit-task(id); }
+                open-accounts => { root.tab = 2; root.settings-page = 1; root.tab-changed(2); }
+            }
+            if root.tab == 1 && root.agenda-view == 1: OverviewScreen {
+                view: root.overview;
+                filter <=> root.overview-filter;
+                switch-view(i) => { root.agenda-view = i; }
+                month-step(d) => { root.month-step(d); }
+                select-day(k) => { root.select-day(k); }
+                add => { root.new-item-day = "selected"; root.new-item-open = true; }
+                edit-block(id) => { root.edit-block(id); }
+                edit-task(id) => { root.edit-task(id); }
+            }
+            if root.tab == 2 && root.settings-page == 0: SettingsScreen {
+                view: root.settings;
+                open-accounts => { root.settings-page = 1; }
+                open-timer-defaults => { root.settings-page = 2; }
+                open-companion => { root.settings-page = 3; }
+                copy-instruction => { root.copy-instruction(); }
+                open-support => { root.open-support(); }
+                set-flag(v) => { root.set-flag(v); }
+            }
+            if root.tab == 2 && root.settings-page == 1: AccountsScreen {
+                view: root.settings;
+                expanded <=> root.expanded-account;
+                back => { root.settings-page = 0; }
+                add-account => { root.add-account-choose(1); }
+                sync-now(id) => { root.sync-now(id); }
+                remove-account(id) => { root.remove-account(id); }
+                set-collection(id, v) => { root.set-collection(id, v); }
+                set-count(v) => { root.set-count(v); }
+                set-log(v) => { root.set-log(v); }
+                dismiss-notice => { root.dismiss-notice(); }
+            }
+            if root.tab == 2 && root.settings-page == 3: CompanionScreen {
+                view: root.settings;
+                back => { root.settings-page = 0; }
+                choose(id) => { root.set-theme(id); }
+            }
+            if root.tab == 2 && root.settings-page == 2: TimerDefaultsScreen {
+                view: root.settings;
+                back => { root.settings-page = 0; }
+                changed(w, s, l, r) => { root.set-timer-defaults(w, s, l, r); }
+            }
+        }
+        NavBar {
+            current: root.tab;
+            select(i) => {
+                root.tab = i;
+                if i == 2 { root.settings-page = 0; }
+                root.tab-changed(i);
+            }
+        }
+    }
+
+    if root.toast != "": Rectangle {
+        x: 20px;
+        y: parent.height - 77px - 16px - self.height;
+        width: parent.width - 40px;
+        height: toast-text.preferred-height + 24px;
+        border-radius: 16px;
+        background: Theme.ink;
+        toast-text := Text {
+            x: 16px;
+            width: parent.width - 32px;
+            text: root.toast;
+            color: #FFFFFF;
+            font-size: 13px;
+            wrap: word-wrap;
+        }
+    }
+
+    if root.new-item-open: NewItemSheet {
+        close => { root.new-item-open = false; }
+        new-block => { root.new-item-open = false; root.new-item(0, root.new-item-day); }
+        new-task => { root.new-item-open = false; root.new-item(1, root.new-item-day); }
+        copy-instruction => {
+            root.copy-instruction();
+            root.new-item-open = false;
+        }
+    }
+
+    if root.editor.open: EditorSheet {
+        state: root.editor;
+        title-text <=> root.edit-title;
+        project-text <=> root.edit-project;
+        step(f, d) => { root.editor-step(f, d); }
+        pick(f, i) => { root.editor-pick(f, i); }
+        set-value(f, v) => { root.editor-set(f, v); }
+        toggle(f, v) => { root.editor-toggle(f, v); }
+        save => { root.editor-save(); }
+        delete => { root.editor-delete(); }
+        close => { root.editor-close(); }
+    }
+
+    if root.add-account.step > 0: AddAccountSheet {
+        state <=> root.add-account;
+        url <=> root.caldav-url;
+        user <=> root.caldav-user;
+        password <=> root.caldav-password;
+        close => { root.cancel-sign-in(); }
+        choose(i) => { root.add-account-choose(i); }
+        choose-preset(id) => { root.add-account-preset(id); }
+        connect-caldav(u, n, p) => { root.connect-caldav(u, n, p); }
+        cancel-sign-in => { root.cancel-sign-in(); }
+    }
+
+    if root.custom-titlebar && !root.is-maximized: ResizeEdges {
+        width: parent.width;
+        height: parent.height;
+        start-resize(d, x, y) => { root.start-resize(d, x, y); }
+    }
+}

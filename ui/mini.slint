@@ -1,0 +1,267 @@
+// Mini window: a small always-on-top timer with today's agenda, for the
+// desktop. Same data as the home-screen widget (tomo-core `glance`).
+
+import { Theme } from "theme.slint";
+import { Icon, Icons, Dot, WindowButton } from "components.slint";
+
+export struct MiniItem {
+    // "09:00–11:00", or "" for tasks
+    time: string,
+    title: string,
+    // "Meeting", "2 tasks", "1/3"…
+    detail: string,
+    tint: color,
+    // 0 block, 1 meeting, 2 task
+    kind: int,
+    now: bool,
+}
+
+export struct MiniView {
+    phase-label: string,
+    time: string,
+    running: bool,
+    held: bool,
+    // Current task, else the block or meeting now, else the next block.
+    context: string,
+    accent: color,
+    items: [MiniItem],
+    // "3 more today" when the list is cut.
+    more: string,
+}
+
+component MiniRound inherits Rectangle {
+    in property <string> icon;
+    in property <string> label;
+    in property <bool> primary;
+    in property <bool> filled;
+    callback clicked;
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
+    background: root.primary ? (touch.pressed ? #333333 : Theme.ink) : (touch.pressed ? Theme.track : Theme.surface);
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    Icon {
+        d: root.icon;
+        size: 18px;
+        filled: root.filled;
+        tint: root.primary ? #FFFFFF : Theme.ink;
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component MiniWindow inherits Window {
+    in property <MiniView> view;
+    callback toggle();
+    callback skip();
+    callback open-main();
+    callback start-drag(length, length);
+    title: root.view.running ? root.view.time + " · Tomo" : "Tomo";
+    icon: @image-url("../assets/icon/tomo-256.png");
+    no-frame: true;
+    always-on-top: true;
+    preferred-width: 300px;
+    preferred-height: 420px;
+    min-width: 240px;
+    min-height: 150px;
+    background: Theme.bg;
+    default-font-family: Theme.ui-font;
+    default-font-size: 14px;
+
+    Rectangle {
+        border-width: 1px;
+        border-color: Theme.border;
+    }
+    VerticalLayout {
+        // Drag bar.
+        Rectangle {
+            height: 32px;
+            drag := TouchArea {
+                moved => {
+                    if self.pressed && (abs(self.mouse-x - self.pressed-x) > 3px || abs(self.mouse-y - self.pressed-y) > 3px) {
+                        root.start-drag(self.absolute-position.x + self.mouse-x, self.absolute-position.y + self.mouse-y);
+                    }
+                }
+                double-clicked => { root.open-main(); }
+            }
+            HorizontalLayout {
+                padding-left: 14px;
+                spacing: 6px;
+                VerticalLayout {
+                    alignment: center;
+                    Image {
+                        source: @image-url("../assets/icon/tomo-64.png");
+                        width: 16px;
+                        height: 16px;
+                        accessible-role: none;
+                    }
+                }
+                Text {
+                    text: root.view.phase-label;
+                    font-size: 11px;
+                    font-weight: 600;
+                    letter-spacing: 1.5px;
+                    color: Theme.text-2;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                    overflow: elide;
+                }
+                WindowButton {
+                    width: 40px;
+                    height: 32px;
+                    // Arrow out of a box: back to the full window.
+                    icon: "M14 5h5v5M19 5l-7 7M11 6h-4a2 2 0 0 0 -2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2 -2v-4";
+                    label: "Open Tomo";
+                    clicked => { root.open-main(); }
+                }
+            }
+        }
+
+        // Timer.
+        HorizontalLayout {
+            padding-left: 18px;
+            padding-right: 14px;
+            padding-top: 2px;
+            padding-bottom: 10px;
+            spacing: 8px;
+            VerticalLayout {
+                alignment: center;
+                horizontal-stretch: 1;
+                Text {
+                    text: root.view.time;
+                    font-size: 44px;
+                    font-weight: 200;
+                    color: root.view.held ? Theme.text-2 : Theme.ink;
+                    accessible-label: root.view.time + " left";
+                }
+                Text {
+                    text: root.view.context;
+                    font-size: 12px;
+                    color: Theme.text-2;
+                    overflow: elide;
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                MiniRound {
+                    icon: Icons.play;
+                    label: root.view.running ? "Pause" : "Start";
+                    primary: true;
+                    filled: true;
+                    clicked => { root.toggle(); }
+                    // Pause bars over the play icon slot.
+                    if root.view.running: Rectangle {
+                        background: parent.background;
+                        border-radius: 22px;
+                        HorizontalLayout {
+                            alignment: center;
+                            spacing: 4px;
+                            padding-top: 15px;
+                            padding-bottom: 15px;
+                            Rectangle { width: 3.5px; border-radius: 1px; background: #FFFFFF; }
+                            Rectangle { width: 3.5px; border-radius: 1px; background: #FFFFFF; }
+                        }
+                    }
+                }
+            }
+            VerticalLayout {
+                alignment: center;
+                MiniRound {
+                    icon: Icons.skip;
+                    label: "Skip to next phase";
+                    clicked => { root.skip(); }
+                }
+            }
+        }
+        Rectangle { height: 1px; background: Theme.line; }
+
+        // Agenda viewer.
+        Flickable {
+            vertical-stretch: 1;
+            VerticalLayout {
+                padding-left: 18px;
+                padding-right: 14px;
+                padding-top: 12px;
+                padding-bottom: 12px;
+                spacing: 2px;
+                alignment: start;
+                Text {
+                    text: "TODAY";
+                    font-size: 11px;
+                    font-weight: 600;
+                    letter-spacing: 1.5px;
+                    color: Theme.text-2;
+                }
+                if root.view.items.length == 0: Text {
+                    text: "Nothing else today.";
+                    font-size: 13px;
+                    color: Theme.text-2;
+                    height: 36px;
+                    vertical-alignment: center;
+                }
+                for it in root.view.items: Rectangle {
+                    height: 44px;
+                    border-radius: 12px;
+                    background: it.now ? Theme.surface : transparent;
+                    HorizontalLayout {
+                        padding-left: 8px;
+                        padding-right: 8px;
+                        spacing: 10px;
+                        VerticalLayout {
+                            alignment: center;
+                            Dot {
+                                size: 8px;
+                                tint: it.kind == 1 ? Theme.text-3 : it.tint;
+                                border-width: it.kind == 2 ? 1.5px : 0px;
+                                border-color: it.tint;
+                                background: it.kind == 2 ? transparent : self.tint;
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            horizontal-stretch: 1;
+                            Text {
+                                text: it.title;
+                                font-size: 14px;
+                                font-weight: it.now ? 600 : 400;
+                                overflow: elide;
+                            }
+                            Text {
+                                text: it.time == "" ? it.detail : (it.detail == "" ? it.time : it.time + " · " + it.detail);
+                                font-size: 11px;
+                                color: Theme.text-2;
+                                overflow: elide;
+                            }
+                        }
+                        if it.now: VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                height: 20px;
+                                width: now-label.preferred-width + 14px;
+                                border-radius: 10px;
+                                background: Theme.ink;
+                                now-label := Text {
+                                    text: "Now";
+                                    font-size: 10px;
+                                    font-weight: 600;
+                                    color: #FFFFFF;
+                                }
+                            }
+                        }
+                    }
+                }
+                if root.view.more != "": Text {
+                    text: root.view.more;
+                    font-size: 12px;
+                    color: Theme.text-2;
+                    height: 28px;
+                    vertical-alignment: center;
+                }
+            }
+        }
+    }
+}

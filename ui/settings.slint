@@ -1,0 +1,1084 @@
+// Settings (Settings.dc.html), Settings › Accounts (Sync.dc.html), timer
+// defaults and the add-account flow.
+
+import { Theme } from "theme.slint";
+import { Icon, Icons, Dot, IconButton, PillButton, SectionLabel, Toggle, Field, Scroller } from "components.slint";
+
+export struct AccountRow {
+    id: string,
+    letter: string,
+    name: string,
+    kind: string,
+    status: string,
+    ok: bool,
+    error: bool,
+    dark-badge: bool,
+    syncing: bool,
+}
+
+export struct CollectionRow {
+    id: string,
+    name: string,
+    badge: string,
+    color: color,
+    enabled: bool,
+}
+
+export struct ThemeRow {
+    id: string,
+    name: string,
+    note: string,
+    accent: color,
+    thumb: image,
+    selected: bool,
+}
+
+export struct SettingsView {
+    theme-name: string,
+    themes: [ThemeRow],
+    accounts-summary: string,
+    timer-summary: string,
+    instruction: string,
+    flag-off-format: bool,
+    count-pomodoros: bool,
+    log-sessions: bool,
+    work: int,
+    short: int,
+    long: int,
+    rounds: int,
+    accounts: [AccountRow],
+    collections: [CollectionRow],
+    notice: string,
+    copied: bool,
+    // A support page is configured (Settings › Support Tomo).
+    has-support: bool,
+}
+
+component Row inherits Rectangle {
+    in property <string> title;
+    in property <string> value;
+    callback clicked;
+    height: 52px;
+    accessible-role: button;
+    accessible-label: root.title;
+    accessible-action-default => { root.clicked(); }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.line;
+    }
+    HorizontalLayout {
+        spacing: 12px;
+        Text {
+            text: root.title;
+            font-size: 15px;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+        }
+        Text {
+            text: root.value;
+            font-size: 12px;
+            color: Theme.text-2;
+            vertical-alignment: center;
+            overflow: elide;
+            max-width: 160px;
+        }
+        VerticalLayout {
+            alignment: center;
+            Icon { d: Icons.chevron-right; size: 16px; weight: 2; tint: Theme.text-3; }
+        }
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component ToggleRow inherits Rectangle {
+    in property <string> title;
+    in property <string> description;
+    in property <bool> on;
+    in property <bool> rule: true;
+    callback toggled(bool);
+    height: max(52px, l.preferred-height);
+    if root.rule: Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.line;
+    }
+    l := HorizontalLayout {
+        spacing: 12px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            Text { text: root.title; font-size: 15px; }
+            Text { text: root.description; font-size: 11px; color: Theme.text-2; wrap: word-wrap; }
+        }
+        VerticalLayout {
+            alignment: center;
+            Toggle {
+                on: root.on;
+                label: root.title;
+                toggled(v) => { root.toggled(v); }
+            }
+        }
+    }
+}
+
+export component SettingsScreen inherits Rectangle {
+    in property <SettingsView> view;
+    callback open-accounts();
+    callback open-timer-defaults();
+    callback open-companion();
+    callback copy-instruction();
+    callback open-support();
+    callback set-flag(bool);
+    background: Theme.bg;
+
+    Scroller {
+        width: 100%;
+        height: 100%;
+        VerticalLayout {
+            alignment: start;
+            padding-top: 24px;
+            padding-bottom: 16px;
+            padding-left: 20px;
+            padding-right: 20px;
+            HorizontalLayout {
+                padding-left: 4px;
+                Text {
+                    text: "Settings";
+                    font-size: 28px;
+                    font-weight: 600;
+                    letter-spacing: -0.5px;
+                }
+            }
+            VerticalLayout {
+                padding-top: 10px;
+                padding-left: 4px;
+                Row {
+                    title: "Accounts & calendars";
+                    value: root.view.accounts-summary;
+                    clicked => { root.open-accounts(); }
+                }
+                Row {
+                    title: "Timer defaults";
+                    value: root.view.timer-summary;
+                    clicked => { root.open-timer-defaults(); }
+                }
+                Row {
+                    title: "Companion";
+                    value: root.view.theme-name;
+                    clicked => { root.open-companion(); }
+                }
+            }
+            VerticalLayout {
+                padding-top: 22px;
+                padding-left: 4px;
+                SectionLabel { text: "AGENDA FORMAT"; }
+            }
+            HorizontalLayout {
+                padding-top: 6px;
+                padding-left: 4px;
+                padding-right: 4px;
+                Text {
+                    text: "Tomo reads your agenda in one format. Give this instruction to your AI agent so every event and task it writes lands in the right place.";
+                    wrap: word-wrap;
+                    font-size: 13px;
+                    color: Theme.body-2;
+                }
+            }
+            VerticalLayout {
+                padding-top: 12px;
+                Rectangle {
+                    border-radius: 18px;
+                    background: Theme.surface;
+                    height: card.preferred-height;
+                    card := VerticalLayout {
+                        padding-top: 14px;
+                        padding-bottom: 12px;
+                        padding-left: 16px;
+                        padding-right: 14px;
+                        spacing: 10px;
+                        HorizontalLayout {
+                            Text {
+                                text: "AGENT INSTRUCTION · v1";
+                                font-size: 11px;
+                                font-weight: 600;
+                                letter-spacing: 1.5px;
+                                color: Theme.text-2;
+                                horizontal-stretch: 1;
+                            }
+                            Text { text: "Plain text"; font-size: 11px; color: Theme.text-2; }
+                        }
+                        Text {
+                            text: root.view.instruction;
+                            font-family: Theme.mono-font;
+                            font-size: 10.5px;
+                            wrap: word-wrap;
+                            color: Theme.ink;
+                        }
+                        Rectangle {
+                            height: 44px;
+                            border-radius: 22px;
+                            background: copy-touch.pressed ? #333333 : Theme.ink;
+                            accessible-role: button;
+                            accessible-label: "Copy instruction";
+                            accessible-action-default => { root.copy-instruction(); }
+                            HorizontalLayout {
+                                alignment: center;
+                                spacing: 8px;
+                                VerticalLayout {
+                                    alignment: center;
+                                    Icon {
+                                        d: root.view.copied ? Icons.check : Icons.copy;
+                                        size: 16px;
+                                        weight: 2;
+                                        tint: #FFFFFF;
+                                    }
+                                }
+                                Text {
+                                    text: root.view.copied ? "Copied" : "Copy instruction";
+                                    color: #FFFFFF;
+                                    font-size: 14px;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                }
+                            }
+                            copy-touch := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.copy-instruction(); }
+                            }
+                        }
+                    }
+                }
+            }
+            VerticalLayout {
+                padding-top: 8px;
+                padding-left: 4px;
+                ToggleRow {
+                    title: "Flag items off format";
+                    description: "Shows a dot on blocks and tasks Tomo can't read";
+                    on: root.view.flag-off-format;
+                    rule: false;
+                    toggled(v) => { root.set-flag(v); }
+                }
+            }
+
+            // Support: a quiet card, never a pop-up.
+            if root.view.has-support: VerticalLayout {
+                padding-top: 22px;
+                spacing: 6px;
+                HorizontalLayout {
+                    padding-left: 4px;
+                    SectionLabel { text: "SUPPORT TOMO"; }
+                }
+                Rectangle {
+                    border-radius: 18px;
+                    background: Theme.surface;
+                    height: support-card.preferred-height;
+                    support-card := VerticalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        Text {
+                            text: "Tomo is free, with no ads and no tracking. If it helps you focus, you can buy me a coffee.";
+                            wrap: word-wrap;
+                            font-size: 13px;
+                            color: Theme.body-2;
+                        }
+                        Rectangle {
+                            height: 44px;
+                            border-radius: 22px;
+                            border-width: 1.5px;
+                            border-color: Theme.border;
+                            background: support-touch.pressed ? Theme.track : Theme.bg;
+                            accessible-role: button;
+                            accessible-label: "Buy me a coffee (opens your browser)";
+                            accessible-action-default => { root.open-support(); }
+                            HorizontalLayout {
+                                alignment: center;
+                                spacing: 8px;
+                                VerticalLayout {
+                                    alignment: center;
+                                    Icon { d: Icons.coffee; size: 18px; weight: 1.8; }
+                                }
+                                Text {
+                                    text: "Buy me a coffee";
+                                    font-size: 14px;
+                                    font-weight: 600;
+                                    vertical-alignment: center;
+                                }
+                            }
+                            support-touch := TouchArea {
+                                mouse-cursor: pointer;
+                                clicked => { root.open-support(); }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component AccountsScreen inherits Rectangle {
+    in property <SettingsView> view;
+    callback back();
+    callback add-account();
+    callback sync-now(string);
+    callback remove-account(string);
+    callback set-collection(string, bool);
+    callback set-count(bool);
+    callback set-log(bool);
+    callback dismiss-notice();
+    in-out property <string> expanded;
+    background: Theme.bg;
+
+    VerticalLayout {
+        HorizontalLayout {
+            padding-top: 24px;
+            padding-left: 12px;
+            padding-right: 20px;
+            spacing: 4px;
+            IconButton {
+                icon: Icons.chevron-left;
+                icon-size: 20px;
+                label: "Back to settings";
+                clicked => { root.back(); }
+            }
+            Text {
+                text: "Accounts";
+                font-size: 28px;
+                font-weight: 600;
+                letter-spacing: -0.5px;
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+            }
+            VerticalLayout {
+                alignment: center;
+                PillButton {
+                    text: "Add account";
+                    pill-height: 36px;
+                    font-size: 13px;
+                    clicked => { root.add-account(); }
+                }
+            }
+        }
+        Scroller {
+            vertical-stretch: 1;
+            VerticalLayout {
+                alignment: start;
+                padding-bottom: 16px;
+                if root.view.accounts.length == 0: HorizontalLayout {
+                    padding: 24px;
+                    Text {
+                        text: "No accounts yet. Add a CalDAV server (Nextcloud, Radicale…), Google or Microsoft.";
+                        wrap: word-wrap;
+                        font-size: 14px;
+                        color: Theme.text-2;
+                    }
+                }
+                if root.view.accounts.length > 0: HorizontalLayout {
+                    padding-top: 16px;
+                    padding-left: 20px;
+                    padding-right: 20px;
+                    Rectangle {
+                        border-radius: 24px;
+                        background: Theme.surface;
+                        height: acc.preferred-height;
+                        acc := VerticalLayout {
+                            padding-top: 14px;
+                            padding-bottom: 14px;
+                            padding-left: 16px;
+                            padding-right: 16px;
+                            spacing: 10px;
+                            for a[i] in root.view.accounts: VerticalLayout {
+                                spacing: 10px;
+                                if i > 0: Rectangle { height: 1px; background: #E9E8E2; }
+                                HorizontalLayout {
+                                    spacing: 12px;
+                                    Rectangle {
+                                        width: 40px;
+                                        height: 40px;
+                                        border-radius: 12px;
+                                        background: a.dark-badge ? Theme.ink : Theme.bg;
+                                        border-width: a.dark-badge ? 0px : 1px;
+                                        border-color: Theme.border;
+                                        Text {
+                                            text: a.letter;
+                                            font-weight: 600;
+                                            color: a.dark-badge ? #FFFFFF : Theme.ink;
+                                        }
+                                    }
+                                    VerticalLayout {
+                                        alignment: center;
+                                        horizontal-stretch: 1;
+                                        // The name is often an address: it gets the full
+                                        // width. The badge letter already shows the provider.
+                                        Text {
+                                            text: a.name;
+                                            font-size: 15px;
+                                            font-weight: 600;
+                                            overflow: elide;
+                                            accessible-label: a.name + ", " + a.kind;
+                                        }
+                                        HorizontalLayout {
+                                            spacing: 6px;
+                                            alignment: start;
+                                            VerticalLayout {
+                                                alignment: center;
+                                                Dot {
+                                                    size: 7px;
+                                                    tint: a.error ? Theme.warn : (a.ok ? Theme.ok : Theme.todo-ring);
+                                                }
+                                            }
+                                            Text {
+                                                text: a.status;
+                                                font-size: 12px;
+                                                color: a.error ? #8A4B10 : (a.ok ? Theme.ok-text : Theme.text-2);
+                                                overflow: elide;
+                                            }
+                                        }
+                                    }
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Rectangle {
+                                            width: 44px;
+                                            height: 44px;
+                                            border-radius: 22px;
+                                            background: Theme.bg;
+                                            opacity: a.syncing ? 0.5 : 1;
+                                            accessible-role: button;
+                                            accessible-label: "Sync " + a.name + " now";
+                                            accessible-action-default => { root.sync-now(a.id); }
+                                            Icon { d: Icons.sync; size: 18px; }
+                                            TouchArea {
+                                                mouse-cursor: pointer;
+                                                clicked => { root.sync-now(a.id); }
+                                            }
+                                        }
+                                    }
+                                    VerticalLayout {
+                                        alignment: center;
+                                        Rectangle {
+                                            width: 44px;
+                                            height: 44px;
+                                            border-radius: 22px;
+                                            background: root.expanded == a.id ? Theme.bg : transparent;
+                                            accessible-role: button;
+                                            accessible-label: "Manage " + a.name;
+                                            accessible-action-default => {
+                                                root.expanded = root.expanded == a.id ? "" : a.id;
+                                            }
+                                            Icon {
+                                                d: root.expanded == a.id ? Icons.close : Icons.more;
+                                                size: 18px;
+                                                filled: root.expanded != a.id;
+                                            }
+                                            TouchArea {
+                                                mouse-cursor: pointer;
+                                                clicked => { root.expanded = root.expanded == a.id ? "" : a.id; }
+                                            }
+                                        }
+                                    }
+                                }
+                                if root.expanded == a.id: VerticalLayout {
+                                    spacing: 10px;
+                                    Text {
+                                        text: "Removes this account from Tomo on this device. Nothing is deleted on the server.";
+                                        font-size: 12px;
+                                        color: Theme.text-2;
+                                        wrap: word-wrap;
+                                    }
+                                    HorizontalLayout {
+                                        alignment: end;
+                                        spacing: 8px;
+                                        PillButton {
+                                            text: "Cancel";
+                                            pill-height: 40px;
+                                            font-size: 13px;
+                                            clicked => { root.expanded = ""; }
+                                        }
+                                        PillButton {
+                                            text: "Remove account";
+                                            primary: true;
+                                            pill-height: 40px;
+                                            font-size: 13px;
+                                            clicked => { root.remove-account(a.id); }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if root.view.collections.length > 0: VerticalLayout {
+                    padding-top: 20px;
+                    padding-bottom: 4px;
+                    padding-left: 24px;
+                    SectionLabel { text: "COLLECTIONS"; }
+                }
+                VerticalLayout {
+                    padding-left: 24px;
+                    padding-right: 20px;
+                    for c in root.view.collections: Rectangle {
+                        height: 46px;
+                        Rectangle {
+                            y: parent.height - 1px;
+                            height: 1px;
+                            background: Theme.line;
+                        }
+                        HorizontalLayout {
+                            spacing: 12px;
+                            VerticalLayout { alignment: center; Dot { size: 10px; tint: c.color; } }
+                            Text {
+                                text: c.name;
+                                font-size: 15px;
+                                vertical-alignment: center;
+                                overflow: elide;
+                                horizontal-stretch: 1;
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                Rectangle {
+                                    height: 19px;
+                                    width: badge.preferred-width + 16px;
+                                    border-radius: 10px;
+                                    background: Theme.surface;
+                                    badge := Text { text: c.badge; font-size: 11px; color: Theme.text-2; }
+                                }
+                            }
+                            VerticalLayout {
+                                alignment: center;
+                                Toggle {
+                                    on: c.enabled;
+                                    label: c.name + " enabled";
+                                    toggled(v) => { root.set-collection(c.id, v); }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                VerticalLayout {
+                    padding-top: 20px;
+                    padding-bottom: 4px;
+                    padding-left: 24px;
+                    SectionLabel { text: "WRITE-BACK"; }
+                }
+                VerticalLayout {
+                    padding-left: 24px;
+                    padding-right: 20px;
+                    ToggleRow {
+                        title: "Count pomodoros on tasks";
+                        description: "CalDAV: X-TOMO-POMO · Google, Microsoft: tomo: line";
+                        on: root.view.count-pomodoros;
+                        toggled(v) => { root.set-count(v); }
+                    }
+                    ToggleRow {
+                        title: "Log sessions as events";
+                        description: "To “Focus log”, marked free";
+                        on: root.view.log-sessions;
+                        toggled(v) => { root.set-log(v); }
+                    }
+                }
+
+                if root.view.notice != "": HorizontalLayout {
+                    padding-top: 16px;
+                    padding-left: 20px;
+                    padding-right: 20px;
+                    Rectangle {
+                        border-radius: 16px;
+                        background: Theme.notice-bg;
+                        height: notice.preferred-height;
+                        notice := HorizontalLayout {
+                            padding: 12px;
+                            padding-left: 14px;
+                            spacing: 10px;
+                            VerticalLayout {
+                                alignment: start;
+                                padding-top: 1px;
+                                Icon { d: Icons.info; size: 18px; tint: Theme.notice-icon; }
+                            }
+                            Text {
+                                text: root.view.notice;
+                                wrap: word-wrap;
+                                font-size: 12px;
+                                color: Theme.notice-text;
+                                horizontal-stretch: 1;
+                            }
+                            VerticalLayout {
+                                alignment: start;
+                                IconButton {
+                                    icon: Icons.close;
+                                    icon-size: 14px;
+                                    tint: Theme.notice-icon;
+                                    label: "Dismiss";
+                                    clicked => { root.dismiss-notice(); }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component Stepper inherits Rectangle {
+    in property <string> title;
+    in property <string> unit;
+    in property <int> value;
+    in property <int> min;
+    in property <int> max;
+    callback changed(int);
+    height: 64px;
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.line;
+    }
+    HorizontalLayout {
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            Text { text: root.title; font-size: 15px; }
+            Text { text: root.unit; font-size: 11px; color: Theme.text-2; }
+        }
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 44px;
+                height: 44px;
+                border-radius: 22px;
+                border-width: 1.5px;
+                border-color: Theme.border;
+                opacity: root.value > root.min ? 1 : 0.4;
+                accessible-role: button;
+                accessible-label: "Decrease " + root.title;
+                accessible-action-default => { if root.value > root.min { root.changed(root.value - 1); } }
+                Rectangle { width: 14px; height: 1.8px; background: Theme.ink; }
+                TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { if root.value > root.min { root.changed(root.value - 1); } }
+                }
+            }
+        }
+        Text {
+            text: root.value;
+            width: 40px;
+            horizontal-alignment: center;
+            vertical-alignment: center;
+            font-size: 20px;
+            font-weight: 500;
+        }
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 44px;
+                height: 44px;
+                border-radius: 22px;
+                border-width: 1.5px;
+                border-color: Theme.border;
+                opacity: root.value < root.max ? 1 : 0.4;
+                accessible-role: button;
+                accessible-label: "Increase " + root.title;
+                accessible-action-default => { if root.value < root.max { root.changed(root.value + 1); } }
+                Icon { d: Icons.plus; size: 18px; }
+                TouchArea {
+                    mouse-cursor: pointer;
+                    clicked => { if root.value < root.max { root.changed(root.value + 1); } }
+                }
+            }
+        }
+    }
+}
+
+export component TimerDefaultsScreen inherits Rectangle {
+    in property <SettingsView> view;
+    callback back();
+    callback changed(int, int, int, int);
+    background: Theme.bg;
+    VerticalLayout {
+        alignment: start;
+        HorizontalLayout {
+            padding-top: 24px;
+            padding-left: 12px;
+            spacing: 4px;
+            IconButton {
+                icon: Icons.chevron-left;
+                icon-size: 20px;
+                label: "Back to settings";
+                clicked => { root.back(); }
+            }
+            Text {
+                text: "Timer defaults";
+                font-size: 28px;
+                font-weight: 600;
+                letter-spacing: -0.5px;
+                vertical-alignment: center;
+            }
+        }
+        HorizontalLayout {
+            padding-left: 24px;
+            padding-right: 24px;
+            padding-top: 6px;
+            Text {
+                text: "Used when a focus block has no tomo: values, and outside blocks.";
+                wrap: word-wrap;
+                font-size: 13px;
+                color: Theme.body-2;
+            }
+        }
+        VerticalLayout {
+            padding-top: 8px;
+            padding-left: 24px;
+            padding-right: 20px;
+            Stepper {
+                title: "Focus";
+                unit: "minutes";
+                value: root.view.work;
+                min: 1;
+                max: 180;
+                changed(v) => { root.changed(v, root.view.short, root.view.long, root.view.rounds); }
+            }
+            Stepper {
+                title: "Short break";
+                unit: "minutes";
+                value: root.view.short;
+                min: 0;
+                max: 60;
+                changed(v) => { root.changed(root.view.work, v, root.view.long, root.view.rounds); }
+            }
+            Stepper {
+                title: "Long break";
+                unit: "minutes";
+                value: root.view.long;
+                min: 0;
+                max: 120;
+                changed(v) => { root.changed(root.view.work, root.view.short, v, root.view.rounds); }
+            }
+            Stepper {
+                title: "Rounds";
+                unit: "focus sessions per cycle";
+                value: root.view.rounds;
+                min: 1;
+                max: 12;
+                changed(v) => { root.changed(root.view.work, root.view.short, root.view.long, v); }
+            }
+        }
+    }
+}
+
+// A CalDAV service with a known address (iCloud, Naver, QQ Mail…).
+export struct PresetRow {
+    id: string,
+    name: string,
+    audience: string,
+}
+
+export struct AddAccountState {
+    // 0 hidden, 1 choose, 2 CalDAV form, 3 waiting for browser sign-in,
+    // 5 more CalDAV services
+    step: int,
+    busy: bool,
+    error: string,
+    google-ready: bool,
+    microsoft-ready: bool,
+    presets: [PresetRow],
+    // The CalDAV form, filled from the chosen preset.
+    form-title: string,
+    // The address is known: hide the URL field.
+    url-fixed: bool,
+    server-label: string,
+    user-hint: string,
+    password-hint: string,
+    help: string,
+}
+
+component ChoiceRow inherits Rectangle {
+    in property <string> letter;
+    in property <string> title;
+    in property <string> description;
+    in property <bool> enabled: true;
+    callback clicked;
+    height: 64px;
+    opacity: root.enabled ? 1 : 0.5;
+    accessible-role: button;
+    accessible-label: root.title;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        background: Theme.line;
+    }
+    HorizontalLayout {
+        spacing: 12px;
+        if root.letter != "": VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 40px;
+                height: 40px;
+                border-radius: 12px;
+                border-width: 1px;
+                border-color: Theme.border;
+                Text { text: root.letter; font-weight: 600; }
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            horizontal-stretch: 1;
+            Text { text: root.title; font-size: 15px; font-weight: 600; }
+            Text { text: root.description; font-size: 12px; color: Theme.text-2; wrap: word-wrap; }
+        }
+        VerticalLayout {
+            alignment: center;
+            Icon { d: Icons.chevron-right; size: 16px; weight: 2; tint: Theme.text-3; }
+        }
+    }
+    TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+export component AddAccountSheet inherits Rectangle {
+    in-out property <AddAccountState> state;
+    in-out property <string> url;
+    in-out property <string> user;
+    in-out property <string> password;
+    callback close();
+    callback choose(int);
+    callback choose-preset(string);
+    callback connect-caldav(string, string, string);
+    callback cancel-sign-in();
+    background: #00000059;
+    TouchArea { clicked => { if !root.state.busy { root.close(); } } }
+    Rectangle {
+        y: parent.height - self.height;
+        height: sheet.preferred-height;
+        background: Theme.bg;
+        border-top-left-radius: 24px;
+        border-top-right-radius: 24px;
+        TouchArea { }
+        sheet := VerticalLayout {
+            padding: 24px;
+            padding-bottom: 32px;
+            spacing: 12px;
+            HorizontalLayout {
+                Text {
+                    text: root.state.step == 2 ? root.state.form-title : (root.state.step == 3 ? "Sign in" : (root.state.step == 5 ? "More services" : "Add account"));
+                    font-size: 22px;
+                    font-weight: 600;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+                IconButton {
+                    icon: Icons.close;
+                    icon-size: 18px;
+                    label: "Close";
+                    clicked => { root.close(); }
+                }
+            }
+            // Ordered by how many people keep their calendar there.
+            if root.state.step == 1: VerticalLayout {
+                ChoiceRow {
+                    letter: "G";
+                    title: "Google";
+                    description: root.state.google-ready ? "Android phones, Gmail · Calendar and Tasks" : "Needs a Google OAuth client ID (see README)";
+                    enabled: root.state.google-ready;
+                    clicked => { root.choose(3); }
+                }
+                ChoiceRow {
+                    letter: "A";
+                    title: "iCloud";
+                    description: "iPhone, iPad and Mac calendars · app-specific password";
+                    clicked => { root.choose-preset("icloud"); }
+                }
+                ChoiceRow {
+                    letter: "M";
+                    title: "Microsoft";
+                    description: root.state.microsoft-ready ? "Outlook.com and Microsoft 365 · Calendar and To Do" : "Needs a Microsoft app ID (see README)";
+                    enabled: root.state.microsoft-ready;
+                    clicked => { root.choose(4); }
+                }
+                ChoiceRow {
+                    letter: "N";
+                    title: "Nextcloud";
+                    description: "Your own or your host's server";
+                    clicked => { root.choose-preset("nextcloud"); }
+                }
+                ChoiceRow {
+                    letter: "+";
+                    title: "More services";
+                    description: "Naver, QQ Mail, Feishu, Fastmail, Yandex, any CalDAV server";
+                    clicked => { root.choose(5); }
+                }
+            }
+            if root.state.step == 5: VerticalLayout {
+                for p in root.state.presets: ChoiceRow {
+                    letter: "";
+                    title: p.name;
+                    description: p.audience;
+                    clicked => { root.choose-preset(p.id); }
+                }
+            }
+            if root.state.step == 2: VerticalLayout {
+                spacing: 10px;
+                if root.state.help != "": Text {
+                    text: root.state.help;
+                    wrap: word-wrap;
+                    font-size: 13px;
+                    color: Theme.body-2;
+                }
+                if !root.state.url-fixed: Field { placeholder: "Server URL (cloud.example.com)"; text <=> root.url; }
+                if root.state.url-fixed: Text {
+                    text: root.state.server-label;
+                    font-size: 12px;
+                    color: Theme.text-2;
+                }
+                Field { placeholder: root.state.user-hint; text <=> root.user; }
+                Field { placeholder: root.state.password-hint; password: true; text <=> root.password; }
+                Text {
+                    text: "The password is kept in your system keyring.";
+                    font-size: 12px;
+                    color: Theme.text-2;
+                }
+                PillButton {
+                    text: root.state.busy ? "Connecting…" : "Connect";
+                    primary: true;
+                    enabled: !root.state.busy && root.url != "" && root.user != "" && root.password != "";
+                    clicked => { root.connect-caldav(root.url, root.user, root.password); }
+                }
+            }
+            if root.state.step == 3: VerticalLayout {
+                spacing: 12px;
+                Text {
+                    text: "Finish signing in in your browser. Tomo will continue on its own.";
+                    wrap: word-wrap;
+                    font-size: 14px;
+                    color: Theme.body-2;
+                }
+                PillButton {
+                    text: "Cancel";
+                    clicked => { root.cancel-sign-in(); }
+                }
+            }
+            if root.state.error != "": Text {
+                text: root.state.error;
+                wrap: word-wrap;
+                font-size: 13px;
+                color: #8A4B10;
+            }
+        }
+    }
+}
+
+// Settings › Companion: one theme per yokai (AGENTS.md §5.4).
+export component CompanionScreen inherits Rectangle {
+    in property <SettingsView> view;
+    callback back();
+    callback choose(string);
+    background: Theme.bg;
+    VerticalLayout {
+        HorizontalLayout {
+            padding-top: 24px;
+            padding-left: 12px;
+            spacing: 4px;
+            IconButton {
+                icon: Icons.chevron-left;
+                icon-size: 20px;
+                label: "Back to settings";
+                clicked => { root.back(); }
+            }
+            Text {
+                text: "Companion";
+                font-size: 28px;
+                font-weight: 600;
+                letter-spacing: -0.5px;
+                vertical-alignment: center;
+            }
+        }
+        HorizontalLayout {
+            padding-left: 24px;
+            padding-right: 24px;
+            padding-top: 6px;
+            Text {
+                text: "Each yokai brings its own animations and accent colour.";
+                wrap: word-wrap;
+                font-size: 13px;
+                color: Theme.body-2;
+            }
+        }
+        Scroller {
+            vertical-stretch: 1;
+            VerticalLayout {
+                alignment: start;
+                padding-top: 12px;
+                padding-left: 20px;
+                padding-right: 20px;
+                padding-bottom: 16px;
+                spacing: 10px;
+                for t in root.view.themes: Rectangle {
+                    height: 92px;
+                    border-radius: 18px;
+                    background: t.selected ? Theme.surface : Theme.bg;
+                    border-width: t.selected ? 1.5px : 1px;
+                    border-color: t.selected ? Theme.ink : Theme.border;
+                    accessible-role: radio-button;
+                    accessible-label: t.name;
+                    accessible-checked: t.selected;
+                    accessible-action-default => { root.choose(t.id); }
+                    HorizontalLayout {
+                        padding: 10px;
+                        padding-right: 16px;
+                        spacing: 14px;
+                        Rectangle {
+                            width: 108px;
+                            border-radius: 12px;
+                            background: #FFFFFF;
+                            clip: true;
+                            Image {
+                                source: t.thumb;
+                                width: parent.width;
+                                height: parent.height;
+                                image-fit: cover;
+                            }
+                        }
+                        VerticalLayout {
+                            alignment: center;
+                            spacing: 4px;
+                            horizontal-stretch: 1;
+                            HorizontalLayout {
+                                spacing: 8px;
+                                alignment: start;
+                                VerticalLayout { alignment: center; Dot { size: 10px; tint: t.accent; } }
+                                Text { text: t.name; font-size: 15px; font-weight: 600; }
+                            }
+                            Text { text: t.note; font-size: 12px; color: Theme.text-2; wrap: word-wrap; }
+                        }
+                        if t.selected: VerticalLayout {
+                            alignment: center;
+                            Rectangle {
+                                width: 24px;
+                                height: 24px;
+                                border-radius: 12px;
+                                background: Theme.ink;
+                                Icon { d: Icons.check; size: 14px; weight: 2.6; tint: #FFFFFF; }
+                            }
+                        }
+                    }
+                    TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.choose(t.id); }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,1 @@
+A Pomodoro timer that follows your calendar. Meetings pause it.

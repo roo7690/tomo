@@ -1,0 +1,91 @@
+[package]
+name = "tomo-app"
+description = "A Pomodoro timer built around your agenda"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+build = "build.rs"
+
+# The app is a library so Android can load it as `libtomo_app.so`
+# (android/build.sh builds it with `--crate-type cdylib`).
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "tomo"
+path = "src/main.rs"
+
+[dependencies]
+tomo-core = { path = "../tomo-core" }
+tomo-format = { path = "../tomo-format" }
+tomo-store = { path = "../tomo-store" }
+tomo-sync = { path = "../tomo-sync" }
+# UI toolkit (AGENTS.md §2).
+slint = { version = "1.19", features = ["software-renderer-path", "software-renderer-systemfonts"] }
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+# Background sync runtime (AGENTS.md §3).
+tokio = { version = "1", features = ["rt", "time"] }
+# Animated WebP mascot frames (AGENTS.md §5.4).
+image = { version = "0.25", default-features = false, features = ["webp", "png"] }
+serde_json = "1"
+
+[target.'cfg(target_os = "android")'.dependencies]
+# NativeActivity backend (AGENTS.md §1, Android).
+slint = { version = "1.19", features = ["backend-android-activity-06"] }
+# Passwords and tokens in the Android Keystore (AGENTS.md §2, secrets): the
+# keyring project's Android store, through the same keyring-core API that
+# `keyring` 4 uses on desktop.
+keyring-core = "1"
+android-native-keyring-store = "2"
+# Opening the browser for sign-in (an Android Intent). Both already come in
+# with the store above and android-activity.
+jni = "0.21"
+ndk-context = "0.1"
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+# Custom title bar: native window drag and edge resize through winit.
+slint = { version = "1.19", features = ["unstable-winit-030"] }
+# OS keyring for passwords and OAuth tokens (AGENTS.md §2, secrets).
+keyring = "4"
+# Phase-end notifications on desktop (AGENTS.md §7).
+notify-rust = "4"
+# Clipboard for the agent-instruction Copy button (AGENTS.md §6.4).
+arboard = { version = "3", default-features = false }
+# Per-OS data and config directories.
+directories = "6"
+
+[build-dependencies]
+slint-build = "1.19"
+
+[target.'cfg(windows)'.build-dependencies]
+# The app icon on tomo.exe.
+winresource = "0.1"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Slint has no public switch for this: enabling the feature on its internal
+# crate makes fontconfig load at runtime (dlopen), so building needs no
+# libfontconfig-dev. Keep the version pinned to the `slint` version above.
+i-slint-common = { version = "=1.19.1", features = ["fontconfig-dlopen"] }
+
+# `cargo deb -p tomo-app` (release workflow): Debian/Ubuntu package.
+[package.metadata.deb]
+name = "tomo"
+maintainer = "Tomo <https://github.com/roo7690/tomo>"
+copyright = "Tomo contributors"
+license-file = ["../../LICENSE", "0"]
+extended-description = "Tomo reads your calendar: focus blocks start the timer, meetings pause it, and finished pomodoros are written back. Syncs with Google, CalDAV (iCloud, Nextcloud) and Microsoft."
+section = "utils"
+priority = "optional"
+depends = "$auto"
+assets = [
+    ["target/release/tomo", "usr/bin/", "755"],
+    ["../../packaging/linux/io.github.roo7690.Tomo.desktop", "usr/share/applications/", "644"],
+    ["../../assets/icon/tomo-512.png", "usr/share/icons/hicolor/512x512/apps/io.github.roo7690.Tomo.png", "644"],
+    ["../../assets/icon/tomo-256.png", "usr/share/icons/hicolor/256x256/apps/io.github.roo7690.Tomo.png", "644"],
+    ["../../assets/icon/tomo-128.png", "usr/share/icons/hicolor/128x128/apps/io.github.roo7690.Tomo.png", "644"],
+    ["../../assets/icon/tomo-64.png", "usr/share/icons/hicolor/64x64/apps/io.github.roo7690.Tomo.png", "644"],
+    ["../../assets/icon/tomo-48.png", "usr/share/icons/hicolor/48x48/apps/io.github.roo7690.Tomo.png", "644"],
+    ["../../assets/icon/tomo-32.png", "usr/share/icons/hicolor/32x32/apps/io.github.roo7690.Tomo.png", "644"],
+    ["../../assets/icon/tomo-16.png", "usr/share/icons/hicolor/16x16/apps/io.github.roo7690.Tomo.png", "644"],
+    ["../../assets/icon/tomo.svg", "usr/share/icons/hicolor/scalable/apps/io.github.roo7690.Tomo.svg", "644"],
+]

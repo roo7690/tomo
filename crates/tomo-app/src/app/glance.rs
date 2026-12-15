@@ -205,31 +205,55 @@ impl App {
         self.mini = Some(mini.as_weak());
     }
 
+    /// Swaps the mini window between today's agenda and the mascot, until
+    /// a focus session next starts or ends.
+    #[cfg_attr(target_os = "android", allow(dead_code))]
+    pub fn mini_swap(&mut self) {
+        self.mini_swapped = !self.mini_swapped;
+        self.refresh_mini(Utc::now());
+    }
+
+    /// The mascot while a focus session runs; the agenda when paused,
+    /// stopped or on a break. A manual swap holds until that changes.
+    fn mini_mascot(&mut self, g: &Glance) -> bool {
+        let running = g.running && g.phase == tomo_core::Phase::Focus;
+        if self.mini_running != Some(running) {
+            self.mini_running = Some(running);
+            self.mini_swapped = false;
+        }
+        running != self.mini_swapped
+    }
+
+    /// Whether the mini window is on screen with the mascot in it.
+    pub(crate) fn mini_shows_mascot(&self) -> bool {
+        self.mini()
+            .is_some_and(|m| m.get_show_mascot() && m.window().is_visible())
+    }
+
     fn mini(&self) -> Option<MiniWindow> {
         self.mini.as_ref().and_then(|m| m.upgrade())
     }
 
-    #[allow(dead_code)]
-    pub(crate) fn mini_visible(&self) -> bool {
-        self.mini().is_some_and(|m| m.window().is_visible())
-    }
-
-    pub(crate) fn refresh_mini(&self, now: DateTime<Utc>) {
+    pub(crate) fn refresh_mini(&mut self, now: DateTime<Utc>) {
         if let Some(m) = self.mini()
             && m.window().is_visible()
         {
-            m.set_view(mini_view(&self.glance(now, usize::MAX), self.accent()));
+            self.fill_mini(&m, now);
         }
+    }
+
+    fn fill_mini(&mut self, m: &MiniWindow, now: DateTime<Utc>) {
+        let g = self.glance(now, usize::MAX);
+        m.set_show_mascot(self.mini_mascot(&g));
+        m.set_view(mini_view(&g, self.accent()));
+        m.set_mascot_alt(self.player.alt().into());
     }
 
     /// Swaps the main window for the mini window.
     #[cfg_attr(target_os = "android", allow(dead_code))]
     pub fn open_mini(&mut self) {
         let Some(m) = self.mini() else { return };
-        m.set_view(mini_view(
-            &self.glance(Utc::now(), usize::MAX),
-            self.accent(),
-        ));
+        self.fill_mini(&m, Utc::now());
         let _ = m.show();
         if let Some(ui) = self.ui() {
             let _ = ui.hide();

@@ -76,6 +76,11 @@ pub struct App {
     pub(crate) tray: Option<crate::tray::Tray>,
     /// Last content written for the home-screen widget.
     widget_key: Option<String>,
+    /// Mini window: the user swapped agenda/mascot by hand; cleared when a
+    /// focus session starts or ends.
+    mini_swapped: bool,
+    /// "Focus running" as seen by the last mini refresh.
+    mini_running: Option<bool>,
 }
 
 fn rgb(c: u32) -> Color {
@@ -152,6 +157,8 @@ impl App {
             mini: None,
             tray: None,
             widget_key: None,
+            mini_swapped: false,
+            mini_running: None,
         };
         app.apply_theme();
         app.reload();
@@ -1222,11 +1229,20 @@ impl App {
 
     /// Advances the mascot one frame (83 ms timer).
     pub fn mascot_frame(&mut self) {
-        let Some(ui) = self.ui() else { return };
-        if ui.window().is_minimized() || !ui.window().is_visible() {
+        let main = self
+            .ui()
+            .filter(|ui| ui.window().is_visible() && !ui.window().is_minimized());
+        let mini = self.mini_shows_mascot();
+        if main.is_none() && !mini {
             return;
         }
-        if let Some(img) = self.player.next_frame() {
+        let Some(img) = self.player.next_frame() else {
+            return;
+        };
+        if mini && let Some(m) = self.mini.as_ref().and_then(|m| m.upgrade()) {
+            m.set_mascot(img.clone());
+        }
+        if let Some(ui) = main {
             ui.set_mascot(img);
         }
     }

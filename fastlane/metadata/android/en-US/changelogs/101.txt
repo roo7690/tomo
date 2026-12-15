@@ -1,0 +1,1 @@
+Desktop mini timer shows your companion during a focus session and today's agenda the rest of the time. Fixed stretched screenshots on the website.

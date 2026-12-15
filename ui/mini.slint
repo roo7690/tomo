@@ -56,6 +56,11 @@ component MiniRound inherits Rectangle {
 
 export component MiniWindow inherits Window {
     in property <MiniView> view;
+    // Show the mascot in place of today's agenda.
+    in property <bool> show-mascot;
+    in property <image> mascot;
+    in property <string> mascot-alt;
+    callback swap();
     callback toggle();
     callback skip();
     callback open-main();
@@ -109,6 +114,13 @@ export component MiniWindow inherits Window {
                     vertical-alignment: center;
                     horizontal-stretch: 1;
                     overflow: elide;
+                }
+                WindowButton {
+                    width: 40px;
+                    height: 32px;
+                    icon: root.show-mascot ? Icons.calendar : Icons.picture;
+                    label: root.show-mascot ? "Show today's agenda" : "Show the companion";
+                    clicked => { root.swap(); }
                 }
                 WindowButton {
                     width: 40px;
@@ -179,8 +191,23 @@ export component MiniWindow inherits Window {
         }
         Rectangle { height: 1px; background: Theme.line; }
 
+        // Companion, in place of the agenda.
+        if root.show-mascot: Rectangle {
+            vertical-stretch: 1;
+            Image {
+                x: 12px;
+                y: 8px;
+                width: parent.width - 24px;
+                height: parent.height - 16px;
+                source: root.mascot;
+                image-fit: contain;
+                accessible-role: image;
+                accessible-label: root.mascot-alt;
+            }
+        }
+
         // Agenda viewer.
-        Flickable {
+        if !root.show-mascot: Flickable {
             vertical-stretch: 1;
             VerticalLayout {
                 padding-left: 18px;

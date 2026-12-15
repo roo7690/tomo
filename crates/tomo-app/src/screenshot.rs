@@ -289,12 +289,26 @@ pub fn run(out: &Path) -> Result<(), Box<dyn Error>> {
         with_app(|a| a.tick());
         render(&mini_window, w, h, &out.join(format!("{name}.png")))
     };
+    // Running: the companion replaces the agenda.
+    with_app(|a| a.tick());
+    for _ in 0..3 {
+        with_app(|a| a.mascot_frame());
+    }
     mini_shot("mini-running", 300, 420)?;
-    if !mini.get_view().running || mini.get_view().items.row_count() == 0 {
-        return Err("mini window must follow the timer and list today".into());
+    if !mini.get_view().running || !mini.get_show_mascot() || mini.get_mascot().size().width == 0 {
+        return Err("a running session must show the mascot in the mini window".into());
+    }
+    // A manual swap shows today's agenda until the timer stops.
+    with_app(|a| a.mini_swap());
+    mini_shot("mini-running-agenda", 300, 420)?;
+    if mini.get_show_mascot() || mini.get_view().items.row_count() == 0 {
+        return Err("swapping must bring today's agenda back".into());
     }
     with_app(|a| a.toggle());
     mini_shot("mini-paused-small", 260, 200)?;
+    if mini.get_show_mascot() {
+        return Err("a paused timer shows the agenda".into());
+    }
     with_app(|a| a.toggle());
     mini.hide()?;
     ui.show()?;

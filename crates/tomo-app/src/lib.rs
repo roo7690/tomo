@@ -173,6 +173,9 @@ pub fn run(args: Vec<String>) -> Result<(), Box<dyn std::error::Error>> {
         mini.on_toggle(|| {
             with_app(|a| a.toggle());
         });
+        mini.on_swap(|| {
+            with_app(|a| a.mini_swap());
+        });
         mini.on_skip(|| {
             with_app(|a| a.skip());
         });
